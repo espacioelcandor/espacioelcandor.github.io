@@ -2,7 +2,7 @@
 <html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fotos para las familias · El Candor</title>
+<title>Álbum del equipo · El Candor</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#8fcdfb">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -168,8 +168,8 @@ dialog.visor::backdrop { background: rgba(20, 24, 22, 0.82); }
 
 <main class="envoltura">
   <section id="entrar">
-    <h1 class="titular">Fotos para las familias</h1>
-    <p class="bajada" id="bajada-entrar">Si sos de la familia, abrí las fotos desde el cuaderno de tu hijo: el link te lo mandamos nosotros. Con la contraseña del equipo se ve el álbum completo.</p>
+    <h1 class="titular">Álbum del equipo</h1>
+    <p class="bajada" id="bajada-entrar">Acá están las fotos de todos los grupos. Si sos de la familia, <a href="cuaderno.html?fotos">entrá con el DNI de tu hijo</a>.</p>
     <form class="entrada" id="form-clave" autocomplete="off">
       <label class="campo"><span>Contraseña del equipo</span>
         <span class="fila-clave"><input type="password" id="clave" autocomplete="current-password" required maxlength="100"><button type="submit" class="boton amarillo" id="btn-entrar">Entrar</button></span>
@@ -225,13 +225,8 @@ dialog.visor::backdrop { background: rgba(20, 24, 22, 0.82); }
   var API_URL = AJ.api || "";
   try { var mApi = /[?&]api=([^&]+)/.exec(location.search); if (mApi) API_URL = decodeURIComponent(mApi[1]); } catch (e) {}
   var CLAVE_GUARDADA = "elcandor-familias";
-  // Desde el cuaderno se entra con el código del chico (familias.html#código) y se ven solo las fotos de su grupo.
-  var CODIGO = (function () {
-    var h = location.hash.replace(/^#/, "").toLowerCase();
-    if (/^[a-z0-9]{20,40}$/.test(h)) return h;
-    if (location.hash === "#equipo") return "";
-    try { var g = JSON.parse(localStorage.getItem("elcandor-cuadernos") || "[]"); return g.length ? g[g.length - 1].c : ""; } catch (e) { return ""; }
-  })();
+  // Este álbum es el del equipo. Las familias ven sus fotos en el cuaderno: los links viejos van para allá.
+  if (location.hash !== "#equipo") { location.replace("cuaderno.html" + (location.search ? location.search + "&" : "?") + "fotos" + location.hash); return; }
   var LOTE = 12;
 
   var clave = "", arbol = null, semanaSel = "", grupoSel = "", visibles = [], minis = {}, enCola = [], pidiendo = 0, abierta = -1, grandes = {};
@@ -242,8 +237,7 @@ dialog.visor::backdrop { background: rgba(20, 24, 22, 0.82); }
   function error(msg) { $("error").textContent = msg || ""; $("error").hidden = !msg; }
 
   function llamar(cuerpo) {
-    if (CODIGO) { cuerpo.codigo = CODIGO; cuerpo.accion = { fotos: "cuaderno-fotos", miniaturas: "cuaderno-miniaturas", foto: "cuaderno-foto" }[cuerpo.accion]; }
-    else cuerpo.clave = clave;
+    cuerpo.clave = clave;
     return fetch(API_URL, { method: "POST", body: JSON.stringify(cuerpo) })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (res) {
@@ -253,7 +247,6 @@ dialog.visor::backdrop { background: rgba(20, 24, 22, 0.82); }
   }
   function mensaje(e) {
     if (e && e.codigo === "clave") return "La contraseña no es correcta. Revisala y probá de nuevo.";
-    if (e && e.codigo === "link") return e.message;
     if (e && e.codigo === "bloqueado") return "Hubo muchos intentos seguidos. Esperá 15 minutos y probá de nuevo.";
     return "No pudimos conectar con el álbum. Revisá tu conexión y probá de nuevo en un rato.";
   }
@@ -264,13 +257,12 @@ dialog.visor::backdrop { background: rgba(20, 24, 22, 0.82); }
     clave = v;
     $("btn-entrar").disabled = true; $("btn-entrar").textContent = "Entrando…"; error("");
     llamar({ accion: "fotos" }).then(function (res) {
-      arbol = res; if (!CODIGO) guardar(v);
+      arbol = res; guardar(v);
       $("entrar").hidden = true; $("album").hidden = false;
       elegirSemana(ultimaSemana(), true);
     }).catch(function (e) {
       guardar("");
       if (!silencioso || e.codigo !== "clave") error(mensaje(e));
-      if (CODIGO) { $("bajada-entrar").textContent = "No pudimos abrir las fotos."; return; }
       $("clave").focus();
     }).then(function () { $("btn-entrar").disabled = false; $("btn-entrar").textContent = "Entrar"; });
   }
@@ -414,14 +406,7 @@ dialog.visor::backdrop { background: rgba(20, 24, 22, 0.82); }
     if (ev.key === "ArrowRight") abrir(abierta + 1);
   });
 
-  if (CODIGO) {
-    $("form-clave").querySelectorAll("label").forEach(function (l) { l.hidden = true; });
-    $("clave").required = false; $("salir").hidden = true; $("bajada-entrar").textContent = "Abriendo las fotos…";
-    var vol = document.createElement("a"); vol.href = "cuaderno.html" + location.search + "#" + CODIGO; vol.textContent = "Volver al cuaderno";
-    document.querySelector(".menu").appendChild(vol);
-    document.querySelectorAll(".menu a[href^=\"index.html#\"]").forEach(function (a) { a.remove(); });
-  }
-  var previa = CODIGO ? "x" : leer();
+  var previa = leer();
   if (previa) entrar(previa, true);
   else if (!API_URL) error("El álbum de fotos todavía no está conectado.");
 })();

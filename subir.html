@@ -74,6 +74,7 @@ input:focus-visible, select:focus-visible { outline: 3px dashed var(--azul); out
 .boton:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 .boton.amarillo { background: var(--amarillo); color: var(--on-color); }
 .boton:disabled { opacity: 0.55; cursor: wait; transform: none; }
+.boton.apagado { opacity: 0.5; cursor: not-allowed; transform: none; }
 .boton.grande { font-size: 30px; padding: 16px 28px 18px; width: 100%; }
 .boton:focus-visible, .solapa:focus-visible, .check input:focus-visible, .menu a:focus-visible, label.boton:focus-within { outline: 3px dashed var(--azul); outline-offset: 3px; }
 
@@ -112,14 +113,14 @@ input:focus-visible, select:focus-visible { outline: 3px dashed var(--azul); out
 <main class="envoltura">
   <section id="entrar">
     <h1 class="titular">Subir fotos</h1>
-    <p class="bajada">Para el equipo de El Candor. Las fotos que subas acá aparecen enseguida en el álbum de las familias, ordenadas por semana y grupo.</p>
+    <p class="bajada">Para el equipo de El Candor. Las fotos que subas acá aparecen enseguida en la página de cada familia, ordenadas por semana.</p>
     <form class="hoja" id="form-clave" autocomplete="off">
       <label class="campo"><span>Contraseña del equipo</span>
         <span class="fila"><input type="password" id="clave" autocomplete="current-password" required maxlength="100"><button type="submit" class="boton amarillo" id="btn-entrar">Entrar</button></span>
       </label>
       <label class="check"><input type="checkbox" id="recordar" checked> Recordarla en este celular</label>
       <p class="error" id="error" role="alert" hidden></p>
-      <p class="chiquito">No es la misma contraseña que usan las familias para ver el álbum.</p>
+      <p class="chiquito">Es la misma contraseña que usan para anotar en el cuaderno.</p>
     </form>
   </section>
 
@@ -134,10 +135,11 @@ input:focus-visible, select:focus-visible { outline: 3px dashed var(--azul); out
         <span class="chiquito" id="semana-hoy" aria-live="polite"></span>
       </label>
       <div class="campo" id="bloque-grupo">
-        <span class="paso" id="grupo-l"><b>2</b>Grupo</span>
+        <span class="paso" id="grupo-l"><b>2</b>¿Quiénes las ven?</span>
         <div class="solapas" id="grupos" role="group" aria-labelledby="grupo-l"></div>
+        <label class="campo" id="bloque-chico" hidden><span>¿De quién son?</span><select id="chico"></select><span class="chiquito">Las ve solo su familia. Fijate que no salgan otros chicos.</span></label>
       </div>
-      <p class="chiquito" id="sin-grupos" hidden>Todavía no hay grupos cargados: las fotos van a «Todos».</p>
+      <p class="chiquito" id="sin-grupos" hidden>Todavía no hay grupos cargados: las fotos las ven todas las familias.</p>
       <label class="boton amarillo grande" id="elegir"><span id="elegir-txt">Elegir fotos</span><input type="file" id="archivos" class="oculto" accept="image/*" multiple></label>
       <p class="cuidado" id="sin-permiso" hidden></p>
       <p class="cuidado"><b>Antes de subir</b>, mirá que no haya chicos cambiándose, en el baño o en una situación que a su familia no le gustaría ver. Las familias pueden descargar las fotos.</p>
@@ -158,7 +160,7 @@ input:focus-visible, select:focus-visible { outline: 3px dashed var(--azul); out
   var GUARDADA = "elcandor-equipo";
   var LADO = 2000, CALIDAD = 0.85, A_LA_VEZ = 2;
 
-  var clave = "", datos = null, grupoSel = "", cola = [], activas = 0, items = [], contador = 0;
+  var UNO = "*uno*", clave = "", datos = null, grupoSel = "", cola = [], activas = 0, items = [], contador = 0;
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function guardar(v, recordar) {
@@ -231,15 +233,18 @@ input:focus-visible, select:focus-visible { outline: 3px dashed var(--azul); out
     }).join("");
     avisoSemana();
     var grupos = datos.grupos || [];
-    if (grupos.indexOf(grupoSel) < 0) grupoSel = "";
-    $("bloque-grupo").hidden = !grupos.length;
+    if (grupoSel !== UNO && grupos.indexOf(grupoSel) < 0) grupoSel = "";
+    var chicos = datos.chicos || [], antes = $("chico").value;
+    $("chico").innerHTML = '<option value="">Elegí un nombre</option>' + chicos.map(function (c) { return '<option value="' + esc(c.n) + '">' + esc(c.nombre) + "</option>"; }).join("");
+    $("chico").value = chicos.some(function (c) { return c.n === antes; }) ? antes : "";
+    $("bloque-grupo").hidden = !grupos.length && !chicos.length;
     $("sin-grupos").hidden = !!grupos.length;
     avisoPermisos();
     pintarGrupos();
   }
   // Los chicos del grupo elegido que no pueden salir en las fotos.
   function avisoPermisos() {
-    var l = (datos.sinFotos || []).filter(function (c) { return !grupoSel || !c.grupo || c.grupo === grupoSel; });
+    var l = grupoSel === UNO ? [] : (datos.sinFotos || []).filter(function (c) { return !grupoSel || !c.grupo || c.grupo === grupoSel; });
     var no = l.filter(function (c) { return c.no; }), falta = l.filter(function (c) { return !c.no; }), t = function (x) { return esc(x.map(function (c) { return c.nombre; }).join(", ")); };
     $("sin-permiso").hidden = !l.length;
     $("sin-permiso").innerHTML = (no.length ? "<b>No pueden salir en las fotos:</b> " + t(no) + ". " : "") + (falta.length ? "<b>Todavía no autorizaron:</b> " + t(falta) + "." : "");
@@ -251,20 +256,25 @@ input:focus-visible, select:focus-visible { outline: 3px dashed var(--azul); out
   $("semana").addEventListener("change", avisoSemana);
   function pintarGrupos() {
     var grupos = datos.grupos || [];
-    $("grupos").innerHTML = [""].concat(grupos).map(function (g) {
-      return '<button type="button" class="solapa" data-v="' + esc(g) + '" aria-pressed="' + (g === grupoSel) + '">' + esc(g || "Todos") + "</button>";
+    $("bloque-chico").hidden = grupoSel !== UNO;
+    $("elegir").classList.toggle("apagado", grupoSel === UNO && !$("chico").value); $("archivos").disabled = grupoSel === UNO && !$("chico").value;
+    $("grupos").innerHTML = [""].concat(grupos, (datos.chicos || []).length ? [UNO] : []).map(function (g) {
+      return '<button type="button" class="solapa" data-v="' + esc(g) + '" aria-pressed="' + (g === grupoSel) + '">' + esc(g === UNO ? "Un solo chico" : g || "Todos") + "</button>";
     }).join("");
   }
   $("grupos").addEventListener("click", function (ev) { var b = ev.target.closest(".solapa"); if (b) { grupoSel = b.getAttribute("data-v"); pintarGrupos(); avisoPermisos(); } });
+
+  $("chico").addEventListener("change", pintarGrupos);
 
   /* ---------- elegir, achicar y subir ---------- */
   $("archivos").addEventListener("change", function () {
     var archivos = Array.prototype.slice.call(this.files || []);
     this.value = "";
     if (!archivos.length) return;
-    var semana = $("semana").value, grupo = grupoSel;
+    var semana = $("semana").value, chico = grupoSel === UNO ? $("chico").value : "", grupo = grupoSel === UNO ? "" : grupoSel;
+    if (grupoSel === UNO && !chico) return;
     archivos.forEach(function (f) {
-      var it = { n: ++contador, archivo: f, semana: semana, grupo: grupo, estado: "espera", fotoId: "", url: "" };
+      var it = { n: ++contador, archivo: f, semana: semana, grupo: grupo, chico: chico, estado: "espera", fotoId: "", url: "" };
       items.push(it); cola.push(it);
       $("lista").insertAdjacentHTML("afterbegin", '<li class="item" id="item-' + it.n + '" style="--giro:' + [-1.4, 1.1, -0.5, 1.6][it.n % 4] + 'deg"><span class="marco"><img alt=""></span><span class="est">En espera</span><span class="acciones"></span></li>');
     });
@@ -296,7 +306,7 @@ input:focus-visible, select:focus-visible { outline: 3px dashed var(--azul); out
     }).then(function (b64) { it.datos = b64; return b64; });
     return paso.then(function (b64) {
       marcar(it, "subiendo", "Subiendo…");
-      return llamar({ accion: "subir", semana: it.semana, grupo: it.grupo, nombre: it.archivo.name || "foto.jpg", datos: b64 });
+      return llamar({ accion: "subir", semana: it.semana, grupo: it.grupo, chico: it.chico, nombre: it.archivo.name || "foto.jpg", datos: b64 });
     }).then(function (res) {
       it.fotoId = res.id; it.datos = null;
       marcar(it, "lista", "Subida ✓");
@@ -349,7 +359,7 @@ input:focus-visible, select:focus-visible { outline: 3px dashed var(--azul); out
     if (pendientes()) est.textContent = "Subiendo: " + subidas + " de " + total + ". No cierres esta página hasta que termine.";
     else if (errores) est.textContent = subidas + (subidas === 1 ? " foto subida" : " fotos subidas") + " y " + errores + " sin subir: tocá «Reintentar»." + extra;
     else if (!subidas) est.textContent = extra.trim();
-    else est.textContent = "¡Listo! " + (subidas === 1 ? "Se subió 1 foto." : "Se subieron " + subidas + " fotos.") + " Las familias ya las pueden ver." + extra;
+    else est.textContent = "¡Listo! " + (subidas === 1 ? "Se subió 1 foto." : "Se subieron " + subidas + " fotos.") + " Ya se pueden ver." + extra;
     $("elegir-txt").textContent = "Elegir más fotos";
   }
 

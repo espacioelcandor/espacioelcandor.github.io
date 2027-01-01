@@ -158,6 +158,39 @@ textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
 .si-no input:checked + span { background: var(--amarillo); color: var(--on-color); box-shadow: 2px 3px 0 var(--ink); }
 .si-no input:focus-visible + span { outline: 3px dashed var(--azul); outline-offset: 2px; }
 .guardado { border: 3px solid var(--verde); background: var(--verde-suave); border-radius: var(--borde-chico); padding: 14px 18px; }
+/* ingreso */
+.menu button { font-family: var(--display); font-size: 22px; color: var(--ink); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline wavy var(--verde) 2px; text-underline-offset: 6px; }
+.menu button:focus-visible { outline: 3px dashed var(--azul); outline-offset: 3px; }
+@media (max-width: 480px) { .menu { column-gap: 14px; } .menu button { font-size: 19px; } }
+#form-entrar { max-width: 520px; }
+/* fotos */
+.filtro { margin-top: 20px; }
+.filtro .nombre { font-family: var(--display); font-size: 22px; display: block; }
+.filtro .solapas { margin-top: 6px; }
+.solapa small { font-family: var(--body); font-size: 16px; opacity: 0.75; }
+.grilla { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 26px 20px; }
+.mini { display: block; width: 100%; padding: 8px 8px 10px; border: 0; background: var(--polaroid); box-shadow: 0 6px 14px var(--sombra); cursor: zoom-in; font: inherit; color: var(--polaroid-ink); transform: rotate(var(--giro, -1deg)); transition: transform 0.15s; }
+.mini:hover { transform: rotate(0deg) scale(1.03); }
+.mini:focus-visible { outline: 3px dashed var(--azul); outline-offset: 3px; }
+.mini .marco { display: block; aspect-ratio: 1 / 1; background: repeating-linear-gradient(-35deg, #eef4fb 0 6px, #ffffff 6px 10px); overflow: hidden; }
+.mini img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.3s; }
+.mini img.lista { opacity: 1; }
+.mini .pie { display: block; font-family: var(--display); font-size: 17px; padding-top: 6px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vacio { margin-top: 26px; background: var(--card); border: 3px dashed var(--ink-soft); border-radius: var(--borde); padding: 24px; }
+.vacio h2 { font-size: 32px; margin-bottom: 6px; }
+dialog.visor { border: 0; padding: 0; background: transparent; max-width: min(1100px, calc(100vw - 20px)); width: 100%; max-height: calc(100vh - 20px); overflow: visible; }
+dialog.visor::backdrop { background: rgba(20, 24, 22, 0.82); }
+.visor-hoja { background: var(--polaroid); color: var(--polaroid-ink); padding: 12px 12px 14px; display: grid; gap: 10px; box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+.visor-hoja .lugar { position: relative; display: grid; place-items: center; min-height: 200px; background: #f1f1ee; }
+.visor-hoja img { display: block; max-width: 100%; max-height: calc(100vh - 190px); width: auto; height: auto; margin: 0 auto; }
+.visor-hoja .cargando { position: absolute; inset: auto 0 12px; text-align: center; font-family: var(--display); font-size: 20px; color: #2b2733; }
+.visor-barra { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; }
+.visor-barra .texto { font-family: var(--display); font-size: 21px; color: #2b2733; min-width: 0; }
+.visor-barra .botones { display: flex; flex-wrap: wrap; gap: 10px; }
+.visor .boton { font-size: 20px; padding: 6px 16px 8px; color: #2b2733; background: #ffffff; border-color: #2b2733; box-shadow: 2px 3px 0 #2b2733; }
+.visor .boton.amarillo { background: #ffc22e; }
+@media (max-width: 620px) { .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; } .mini .pie { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .mini, .mini img { transition: none; } }
 @media (max-width: 620px) { .campos, .docs { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .boton { transition: none; } }
 </style>
@@ -166,16 +199,29 @@ textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
 <header class="envoltura" style="max-width:760px">
   <nav class="menu" aria-label="Secciones">
     <a class="marca" href="index.html">El <b>Candor</b></a>
+    <button type="button" id="sumar" hidden>Sumar hermano</button>
+    <button type="button" id="salir" hidden>Salir</button>
   </nav>
 </header>
 
 <main class="envoltura">
   <h1 class="titular" id="titulo">El cuaderno</h1>
+  <section id="v-entrar" hidden>
+    <p class="bajada" id="entrar-txt"></p>
+    <form class="hoja" id="form-entrar">
+      <label class="campo"><span>Usuario</span><input type="text" id="usuario" inputmode="numeric" autocomplete="username" maxlength="12" placeholder="DNI del nene, sin puntos" required></label>
+      <label class="campo"><span>Contraseña</span><input type="password" id="contrasena" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="El mismo DNI" required></label>
+      <p class="error" id="entrar-error" role="alert" hidden></p>
+      <div class="fila"><button type="submit" class="boton amarillo" id="entrar-btn">Entrar</button><button type="button" class="boton" id="entrar-volver" hidden>Cancelar</button></div>
+      <p class="chiquito">Queda abierto en este celular. Si no es tuyo, tocá «Salir» al terminar.</p>
+    </form>
+    <p class="privado" id="entrar-ayuda">¿No podés entrar? <a id="entrar-wa" href="#" target="_blank" rel="noopener">Escribinos por WhatsApp</a>.</p>
+  </section>
   <div class="solapas" id="hijos" role="group" aria-label="Elegir cuaderno" hidden></div>
   <div class="solapas vistas" id="vistas" role="tablist" aria-label="Secciones del cuaderno" hidden>
     <button type="button" class="solapa" role="tab" id="tab-dias" aria-controls="v-dias" aria-selected="true">Cuaderno</button>
+    <button type="button" class="solapa" role="tab" id="tab-fotos" aria-controls="v-fotos" aria-selected="false">Fotos</button>
     <button type="button" class="solapa" role="tab" id="tab-ficha" aria-controls="v-ficha" aria-selected="false">Ficha</button>
-    <a class="solapa" id="ir-fotos" href="familias.html">Fotos</a>
   </div>
   <div class="pendiente" id="pendiente" hidden><b id="pendiente-t"></b><button type="button" class="boton amarillo" id="ir-ficha" style="font-size:21px">Completar la ficha</button></div>
   <section id="v-dias" role="tabpanel" aria-labelledby="tab-dias">
@@ -189,8 +235,15 @@ textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
     <div class="acciones">
       <a class="boton amarillo" id="wa" href="#" target="_blank" rel="noopener" hidden>Escribirnos por WhatsApp</a>
     </div>
-    <p class="privado">Este link es solo para la familia. Si se lo mandaste a alguien por error, avisanos y te damos uno nuevo.</p>
   </div>
+  </section>
+  <section id="v-fotos" role="tabpanel" aria-labelledby="tab-fotos" hidden>
+    <div class="filtro" id="filtro-semanas" hidden><span class="nombre" id="f-semanas-l">Semana</span><div class="solapas" id="f-semanas" role="group" aria-labelledby="f-semanas-l"></div></div>
+    <div class="filtro" id="filtro-grupos" hidden><span class="nombre" id="f-grupos-l">Cuáles</span><div class="solapas" id="f-grupos" role="group" aria-labelledby="f-grupos-l"></div></div>
+    <p class="bajada" id="fotos-estado" aria-live="polite"></p>
+    <div class="grilla" id="grilla"></div>
+    <div class="vacio" id="vacio" hidden><h2>Todavía no hay fotos</h2><p>Las vamos subiendo durante la semana. Volvé a entrar en unos días.</p></div>
+    <p class="privado" id="fotos-cuidado" hidden>Las fotos son solo para las familias de la colonia. Antes de compartirlas en redes, pedí permiso a las familias de los otros chicos que aparecen.</p>
   </section>
   <section id="v-ficha" role="tabpanel" aria-labelledby="tab-ficha" hidden>
     <p class="bajada" id="ficha-estado" aria-live="polite"></p>
@@ -213,7 +266,7 @@ textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
         <div class="campos">
           <label class="campo ancho"><span>Nombre y apellido</span><input type="text" id="d-nombre" maxlength="80" autocomplete="off"></label>
           <label class="campo"><span>Fecha de nacimiento</span><input type="date" id="d-nacimiento" min="2010-01-01"></label>
-          <label class="campo"><span>Número de DNI</span><input type="text" id="d-dni" inputmode="numeric" maxlength="12" autocomplete="off"></label>
+          <label class="campo"><span>Número de DNI</span><input type="text" id="d-dni" inputmode="numeric" maxlength="12" autocomplete="off"><small>Con este número entran a esta página.</small></label>
           <label class="campo"><span>Obra social o prepaga</span><input type="text" id="d-obra" maxlength="80" placeholder="Si no tiene, escribí «No tiene»" autocomplete="off"></label>
           <label class="campo"><span>N° de afiliado</span><input type="text" id="d-afiliado" maxlength="40" autocomplete="off"></label>
           <label class="campo ancho"><span>Domicilio</span><input type="text" id="d-domicilio" maxlength="120" autocomplete="street-address" placeholder="Calle, número y localidad"></label>
@@ -250,6 +303,20 @@ textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
     </form>
   </section>
 </main>
+<dialog class="visor" id="visor" aria-label="Foto ampliada">
+  <div class="visor-hoja">
+    <div class="lugar"><img id="visor-img" alt=""><span class="cargando" id="visor-cargando" hidden>Cargando la foto grande…</span></div>
+    <div class="visor-barra">
+      <span class="texto" id="visor-texto"></span>
+      <span class="botones">
+        <button type="button" class="boton" id="visor-ant" aria-label="Foto anterior">← Anterior</button>
+        <button type="button" class="boton" id="visor-sig" aria-label="Foto siguiente">Siguiente →</button>
+        <a class="boton amarillo" id="visor-bajar" href="#" download hidden>Descargar</a>
+        <button type="button" class="boton" id="visor-cerrar">Cerrar</button>
+      </span>
+    </div>
+  </div>
+</dialog>
 <datalist id="vinculos"><option value="Mamá"><option value="Papá"><option value="Abuela"><option value="Abuelo"><option value="Tía"><option value="Tío"><option value="Niñera"><option value="Tutor"></datalist>
 
 <script src="config.js"></script>
@@ -270,11 +337,15 @@ textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
   // Los cuadernos que se abrieron en este celular: los hermanos quedan juntos, en solapas.
   function guardados() { try { var g = JSON.parse(localStorage.getItem(GUARDADOS) || "[]"); return Array.isArray(g) ? g.filter(function (x) { return x && x.c; }) : []; } catch (e) { return []; } }
   function recordar(g) { try { localStorage.setItem(GUARDADOS, JSON.stringify(g.slice(-6))); } catch (e) {} }
+  // El DNI con el que se entró queda solo en esta pestaña: así la ficha no lo vuelve a pedir en el momento.
+  var DNIS = "elcandor-dni";
+  function dnis() { try { return JSON.parse(sessionStorage.getItem(DNIS) || "{}") || {}; } catch (e) { return {}; } }
+  function guardarDni(c, v) { var d = dnis(); if (v) d[c] = v; else delete d[c]; try { sessionStorage.setItem(DNIS, JSON.stringify(d)); } catch (e) {} }
   function delLink() { var h = location.hash.replace(/^#/, "").toLowerCase(); return /^[a-z0-9]{20,40}$/.test(h) ? h : ""; }
   function fechaLarga(iso) { var p = iso.split("-"), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); return DIAS[d.getUTCDay()] + " " + d.getUTCDate() + " de " + MESES[d.getUTCMonth()]; }
 
   function cargar(silencioso) {
-    if (!codigo) { $("estado").hidden = false; $("estado").textContent = "Para ver el cuaderno, abrí el link que te mandamos por WhatsApp."; return; }
+    if (!codigo) { mostrarEntrada(""); return; }
     if (!API_URL) { $("estado").textContent = "El cuaderno todavía no está conectado."; return; }
     var pedido = ++turno, c = codigo;
     $("actualizar").disabled = true;
@@ -292,8 +363,7 @@ textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
         if (pedido !== turno) return;
         if (e && e.codigo === "link") {
           recordar(guardados().filter(function (x) { return x.c !== c; }));
-          datos = null; $("dias").innerHTML = ""; $("mas").hidden = true; $("actualizado").hidden = true; $("vistas").hidden = true; $("pendiente").hidden = true; $("titulo").textContent = "El cuaderno"; pintarHijos();
-          $("estado").textContent = e.message; $("estado").hidden = false; return;
+          guardarDni(c, ""); mostrarEntrada(e.message); return;
         }
         $("estado").hidden = false;
         $("estado").textContent = datos ? "No se pudo actualizar. Revisá la conexión." : "No pudimos abrir el cuaderno. Revisá la conexión y probá de nuevo.";
@@ -307,6 +377,40 @@ textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
     $("hijos").hidden = g.length < 2;
     $("hijos").innerHTML = g.slice().sort(function (a, b) { return String(a.n).localeCompare(String(b.n), "es"); }).map(function (x) { return '<button type="button" class="solapa" data-c="' + esc(x.c) + '" aria-pressed="' + (x.c === codigo) + '">' + esc(x.n || "Cuaderno") + "</button>"; }).join("");
   }
+  /* ---------- entrar y salir ---------- */
+  // Pide el DNI. Si ya hay un cuaderno abierto (sumar un hermano), se puede cancelar y volver a ese.
+  function mostrarEntrada(msg) {
+    var hay = guardados().length > 0;
+    turno++; cerrarFicha(); cerrarFotos(); datos = null; codigo = "";
+    ["hijos", "vistas", "pendiente", "v-dias", "v-fotos", "v-ficha", "sumar"].forEach(function (k) { $(k).hidden = true; });
+    $("salir").hidden = !hay; $("entrar-volver").hidden = !hay; $("v-entrar").hidden = false;
+    $("titulo").textContent = hay ? "Sumar un hermano" : "Entrar"; document.title = "Cuaderno · El Candor";
+    $("entrar-txt").textContent = hay ? "Entrá con el DNI del otro chico: los dos cuadernos quedan juntos." : "El cuaderno de cada día, las fotos y la ficha de tu hijo. El usuario y la contraseña son su número de DNI.";
+    $("usuario").value = ""; $("contrasena").value = ""; errorEntrada(msg);
+    if (WHATSAPP) $("entrar-wa").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("Hola, no puedo entrar al cuaderno de la colonia."); else $("entrar-ayuda").hidden = true;
+  }
+  function errorEntrada(m) { $("entrar-error").textContent = m || ""; $("entrar-error").hidden = !m; }
+  function sinCodigoEnLaDireccion() { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+  $("form-entrar").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var u = $("usuario").value.replace(/\D/g, ""), p = $("contrasena").value.replace(/\D/g, ""), b = $("entrar-btn");
+    if (!/^\d{7,8}$/.test(u)) { errorEntrada("Revisá el usuario: es el DNI del nene, sin puntos."); $("usuario").focus(); return; }
+    if (p !== u) { errorEntrada("Revisá la contraseña: es el mismo DNI que el usuario."); $("contrasena").focus(); return; }
+    b.disabled = true; b.textContent = "Entrando…"; errorEntrada("");
+    llamar({ accion: "entrar", usuario: u, clave: p }).then(function (res) {
+      var g = guardados();
+      res.hijos.forEach(function (h) { g = g.filter(function (x) { return x.c !== h.c; }); g.push(h); guardarDni(h.c, u); });
+      recordar(g); sinCodigoEnLaDireccion(); abrir(res.hijos[0].c);
+    }).catch(function (e) { errorEntrada(textoError(e)); }).then(function () { b.disabled = false; b.textContent = "Entrar"; });
+  });
+  $("entrar-volver").addEventListener("click", function () { var g = guardados(); if (g.length) abrir(g[g.length - 1].c); });
+  $("sumar").addEventListener("click", function () { mostrarEntrada(""); $("usuario").focus(); });
+  $("salir").addEventListener("click", function () {
+    if (subiendo && !confirm("Todavía se está subiendo un archivo. ¿Salir igual?")) return;
+    try { localStorage.removeItem(GUARDADOS); sessionStorage.clear(); } catch (e) {}
+    sinCodigoEnLaDireccion(); mostrarEntrada("");
+  });
+
   // «3 pañales · 1 vez al baño»
   function cuenta(items) {
     function n(k) { return items.filter(function (i) { return i.tipo === k; }).length; }
@@ -338,18 +442,20 @@ textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
     $("info").innerHTML = (datos.info || []).map(function (x) { return "<section>" + (x.titulo ? "<h3>" + esc(x.titulo) + "</h3>" : "") + "<p>" + esc(x.texto) + "</p></section>"; }).join("");
     if (WHATSAPP) { $("wa").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("Hola, soy de la familia de " + n + ". "); $("wa").hidden = false; }
     $("pie").hidden = false; $("vistas").hidden = false;
-    $("ir-fotos").href = "familias.html" + location.search + "#" + codigo;
+    $("salir").hidden = false; $("sumar").hidden = false;
     $("pendiente-t").textContent = datos.fichaLista ? "A la ficha de " + n + " le falta: " + lista(datos.faltan) + "." : "Falta completar la ficha de " + n + ".";
     ver(vista);
   }
 
-  /* ---------- solapas: cuaderno, ficha y fotos ---------- */
+  /* ---------- solapas: cuaderno, fotos y ficha ---------- */
   function ver(v) {
-    ["dias", "ficha"].forEach(function (k) { $("v-" + k).hidden = k !== v; $("tab-" + k).setAttribute("aria-selected", k === v ? "true" : "false"); });
+    ["dias", "fotos", "ficha"].forEach(function (k) { $("v-" + k).hidden = k !== v; $("tab-" + k).setAttribute("aria-selected", k === v ? "true" : "false"); });
     vista = v; $("pendiente").hidden = v === "ficha" || !datos || (datos.fichaLista && !datos.faltan.length);
-    if (v === "ficha" && !ficha && !abriendo && $("form-dni").hidden) abrirFicha("");
+    if (v === "ficha" && !ficha && !abriendo && $("form-dni").hidden) abrirFicha(dnis()[codigo] || "");
+    if (v === "fotos") traerFotos();
   }
   $("tab-dias").addEventListener("click", function () { ver("dias"); });
+  $("tab-fotos").addEventListener("click", function () { ver("fotos"); });
   $("tab-ficha").addEventListener("click", function () { ver("ficha"); });
   $("ir-ficha").addEventListener("click", function () { ver("ficha"); $("tab-ficha").scrollIntoView({ block: "nearest" }); });
 
@@ -381,7 +487,7 @@ textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
         $("dni-l").textContent = "DNI de " + res.nombre; $("form-dni").hidden = false; $("ficha-estado").textContent = "Para abrir la ficha, escribí el número de DNI de " + res.nombre + ".";
         return;
       }
-      ficha = res; dniAbierto = dni; $("form-dni").hidden = true; llenarFicha();
+      ficha = res; dniAbierto = dni; if (dni) guardarDni(c, dni); $("form-dni").hidden = true; llenarFicha();
     }).catch(function (e) {
       if (c !== codigo) return;
       if (!$("form-dni").hidden || e.codigo === "dni") { $("form-dni").hidden = false; $("ficha-estado").textContent = ""; $("dni-error").textContent = textoError(e); $("dni-error").hidden = false; }
@@ -500,7 +606,7 @@ textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
     errorFicha(""); b.disabled = true; b.textContent = "Guardando…";
     llamar({ accion: "guardar-ficha", codigo: c, dni: dniAbierto, datos: q.datos, adultos: q.adultos, quien: q.quien, acepta: true }).then(function (res) {
       if (c !== codigo) return;
-      borrarBorrador(); ficha = res; dniAbierto = q.datos.dni.replace(/\D/g, "");
+      borrarBorrador(); ficha = res; dniAbierto = q.datos.dni.replace(/\D/g, ""); guardarDni(c, dniAbierto);
       if (datos) { datos.fichaLista = true; datos.faltan = res.faltan; datos.nombre = res.nombre; }
       llenarFicha();
       $("ficha-ok").textContent = res.faltan.length ? "Guardado. Todavía falta: " + lista(res.faltan) + "." : "¡Gracias! La ficha de " + res.nombre + " está completa.";
@@ -554,13 +660,86 @@ textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
   }
   function aBase64(b) { return new Promise(function (ok, mal) { var r = new FileReader(); r.onload = function () { ok(String(r.result).replace(/^data:[^,]*,/, "")); }; r.onerror = function () { mal(new Error("formato")); }; r.readAsDataURL(b); }); }
 
-  function abrir(c) { cerrarFicha(); docEstado = {}; vista = "dias"; $("vistas").hidden = true; $("pendiente").hidden = true; $("v-ficha").hidden = true; $("v-dias").hidden = false; codigo = c; todo = false; datos = null; $("dias").innerHTML = ""; $("mas").hidden = true; $("pie").hidden = true; pintarHijos(); cargar(false); }
+  /* ---------- fotos: las de su grupo, las de todos y las que son solo de él ---------- */
+  var LOTE = 12, arbol = null, traida = 0, trayendo = false, semanaSel = "", grupoSel = "", visibles = [], minis = {}, grandes = {}, enCola = [], pidiendo = 0, abierta = -1, visor = $("visor");
+  function cerrarFotos() { arbol = null; traida = 0; trayendo = false; semanaSel = ""; grupoSel = ""; visibles = []; minis = {}; grandes = {}; enCola = []; $("grilla").innerHTML = ""; $("fotos-estado").textContent = ""; ["filtro-semanas", "filtro-grupos", "vacio", "fotos-cuidado"].forEach(function (k) { $(k).hidden = true; }); if (visor.open) cerrarVisor(); }
+  function traerFotos() {
+    if (trayendo || (arbol && Date.now() - traida < 120000)) return;
+    var c = codigo; trayendo = true; if (!arbol) $("fotos-estado").textContent = "Buscando las fotos…";
+    llamar({ accion: "cuaderno-fotos", codigo: c }).then(function (res) {
+      if (c !== codigo) return;
+      var antes = arbol && JSON.stringify(arbol); trayendo = false; traida = Date.now();
+      if (antes === JSON.stringify(res.semanas)) return;
+      arbol = res.semanas || [];
+      if (!arbol.some(function (s) { return s.nombre === semanaSel; }) && semanaSel !== "*") semanaSel = arbol.length ? arbol[arbol.length - 1].nombre : "";
+      pintarFotos();
+    }).catch(function (e) { if (c !== codigo) return; trayendo = false; if (!arbol) $("fotos-estado").textContent = textoError(e); });
+  }
+  function fotosDe(sem, gru) {
+    var out = [];
+    (arbol || []).forEach(function (s) { if (sem === "*" || s.nombre === sem) s.grupos.forEach(function (g) { if (!gru || g.nombre === gru) g.fotos.forEach(function (f) { out.push({ id: f.id, nombre: f.nombre, semana: s.nombre, grupo: g.nombre }); }); }); });
+    return out;
+  }
+  function solapa(v, t, n, si) { return '<button type="button" class="solapa" data-v="' + esc(v) + '" aria-pressed="' + si + '">' + esc(t) + " <small>" + n + "</small></button>"; }
+  function pintarFotos() {
+    var gs = []; fotosDe(semanaSel, "").forEach(function (f) { if (f.grupo && gs.indexOf(f.grupo) < 0) gs.push(f.grupo); });
+    if (gs.indexOf(grupoSel) < 0) grupoSel = "";
+    visibles = fotosDe(semanaSel, grupoSel);
+    $("filtro-semanas").hidden = !arbol.length; $("filtro-grupos").hidden = !gs.length || (gs.length === 1 && fotosDe(semanaSel, gs[0]).length === fotosDe(semanaSel, "").length);
+    $("f-semanas").innerHTML = arbol.map(function (s) { return solapa(s.nombre, s.nombre, fotosDe(s.nombre, "").length, s.nombre === semanaSel); }).join("") + (arbol.length > 1 ? solapa("*", "Todas", fotosDe("*", "").length, semanaSel === "*") : "");
+    $("f-grupos").innerHTML = solapa("", "Todas", fotosDe(semanaSel, "").length, !grupoSel) + gs.map(function (g) { return solapa(g, g, fotosDe(semanaSel, g).length, g === grupoSel); }).join("");
+    $("vacio").hidden = arbol.length > 0; $("fotos-cuidado").hidden = !arbol.length;
+    $("fotos-estado").textContent = !arbol.length ? "" : visibles.length === 1 ? "1 foto" : visibles.length + " fotos";
+    $("grilla").innerHTML = visibles.map(function (f, i) {
+      return '<button type="button" class="mini" data-i="' + i + '" data-id="' + esc(f.id) + '" style="--giro:' + [-1.6, 1.2, -0.6, 1.8, -1.1, 0.7][i % 6] + 'deg" aria-label="Ver foto ' + (i + 1) + " de " + visibles.length + '"><span class="marco"><img alt="" data-id="' + esc(f.id) + '"></span><span class="pie">' + esc(f.grupo || "Todos") + "</span></button>";
+    }).join("");
+    $("grilla").querySelectorAll(".mini").forEach(function (b) { var id = b.getAttribute("data-id"); if (minis[id]) ponerMini(id); else if (observador) observador.observe(b); else pedirMini(id); });
+  }
+  $("f-semanas").addEventListener("click", function (ev) { var b = ev.target.closest(".solapa"); if (b) { semanaSel = b.getAttribute("data-v"); pintarFotos(); } });
+  $("f-grupos").addEventListener("click", function (ev) { var b = ev.target.closest(".solapa"); if (b) { grupoSel = b.getAttribute("data-v"); pintarFotos(); } });
+  var observador = "IntersectionObserver" in window ? new IntersectionObserver(function (l) { l.forEach(function (en) { if (en.isIntersecting) { observador.unobserve(en.target); pedirMini(en.target.getAttribute("data-id")); } }); }, { rootMargin: "400px 0px" }) : null;
+  function ponerMini(id) { document.querySelectorAll('#grilla img[data-id="' + CSS.escape(id) + '"]').forEach(function (img) { if (img.getAttribute("src") !== minis[id]) { img.onload = function () { img.classList.add("lista"); }; img.src = minis[id]; } }); }
+  function pedirMini(id) { if (!minis[id] && enCola.indexOf(id) < 0) { enCola.push(id); siguienteLote(); } }
+  function siguienteLote() {
+    if (pidiendo >= 2 || !enCola.length) return;
+    var ids = enCola.splice(0, LOTE), c = codigo; pidiendo++;
+    llamar({ accion: "cuaderno-miniaturas", codigo: c, ids: ids }).then(function (res) {
+      if (c === codigo) ids.forEach(function (id) { if ((res.imagenes || {})[id]) { minis[id] = res.imagenes[id]; ponerMini(id); } });
+    }).catch(function () { if (c === codigo) $("fotos-estado").textContent = "Algunas fotos no cargaron. Probá de nuevo en un rato."; }).then(function () { pidiendo--; siguienteLote(); });
+  }
+  $("grilla").addEventListener("click", function (ev) { var b = ev.target.closest(".mini"); if (b) ampliar(+b.getAttribute("data-i")); });
+  function nombreArchivo(f) { return ("El Candor - " + f.semana + " - " + f.nombre).replace(/[\\/:*?"<>|]+/g, " ").replace(/\.(jpe?g|png|heic|webp)$/i, "") + ".jpg"; }
+  function ampliar(i) {
+    if (i < 0 || i >= visibles.length) return;
+    abierta = i;
+    var f = visibles[i], c = codigo, img = $("visor-img"), bajar = $("visor-bajar");
+    function lista() { bajar.href = grandes[f.id]; bajar.setAttribute("download", nombreArchivo(f)); bajar.hidden = false; }
+    img.alt = "Foto " + (i + 1) + " de " + visibles.length + ", " + f.semana; img.src = grandes[f.id] || minis[f.id] || "";
+    $("visor-texto").textContent = f.semana + " · " + (i + 1) + " de " + visibles.length;
+    $("visor-ant").disabled = i === 0; $("visor-sig").disabled = i === visibles.length - 1;
+    if (!visor.open) { if (visor.showModal) visor.showModal(); else visor.setAttribute("open", ""); }
+    $("visor-cargando").hidden = !!grandes[f.id]; bajar.hidden = true;
+    if (grandes[f.id]) { lista(); return; }
+    llamar({ accion: "cuaderno-foto", codigo: c, id: f.id }).then(function (res) {
+      if (c !== codigo || !res.imagen) return;
+      grandes[f.id] = res.imagen; if (abierta === i) { img.src = res.imagen; lista(); }
+    }).catch(function () {}).then(function () { if (c === codigo && abierta === i) $("visor-cargando").hidden = true; });
+  }
+  function cerrarVisor() { abierta = -1; if (visor.close) visor.close(); else visor.removeAttribute("open"); }
+  $("visor-ant").addEventListener("click", function () { ampliar(abierta - 1); });
+  $("visor-sig").addEventListener("click", function () { ampliar(abierta + 1); });
+  $("visor-cerrar").addEventListener("click", cerrarVisor);
+  visor.addEventListener("close", function () { abierta = -1; });
+  visor.addEventListener("click", function (ev) { if (ev.target === visor) cerrarVisor(); });
+  document.addEventListener("keydown", function (ev) { if (visor.open && ev.key === "ArrowLeft") ampliar(abierta - 1); if (visor.open && ev.key === "ArrowRight") ampliar(abierta + 1); });
+
+  function abrir(c) { cerrarFicha(); cerrarFotos(); $("v-entrar").hidden = true; docEstado = {}; vista = "dias"; $("vistas").hidden = true; $("pendiente").hidden = true; $("v-ficha").hidden = true; $("v-dias").hidden = false; codigo = c; todo = false; datos = null; $("dias").innerHTML = ""; $("mas").hidden = true; $("pie").hidden = true; pintarHijos(); cargar(false); }
   $("hijos").addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-c]"); if (!b || b.getAttribute("data-c") === codigo) return;
-    try { history.replaceState(null, "", "#" + b.getAttribute("data-c")); } catch (e) {}
+    sinCodigoEnLaDireccion();
     abrir(b.getAttribute("data-c"));
   });
-  window.addEventListener("hashchange", function () { var c = delLink(); if (c && c !== codigo) abrir(c); });
+  window.addEventListener("hashchange", function () { var c = delLink(); sinCodigoEnLaDireccion(); if (c && c !== codigo) abrir(c); });
   $("actualizar").addEventListener("click", function () { cargar(false); });
   $("mas").addEventListener("click", function () { todo = true; this.disabled = true; cargar(false); });
   // Se actualiza solo cada dos minutos y al volver a la página.
@@ -568,8 +747,10 @@ textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
   document.addEventListener("visibilitychange", function () { if (!document.hidden && datos && Date.now() - ultima > 20000) cargar(true); });
 
   var g0 = guardados();
-  codigo = delLink() || (g0.length ? g0[g0.length - 1].c : "");
+  codigo = delLink() || (g0.length ? g0[g0.length - 1].c : ""); sinCodigoEnLaDireccion();
   if (/[?&]ficha\b/.test(location.search)) vista = "ficha";
-  pintarHijos(); cargar(false);
+  if (/[?&]fotos\b/.test(location.search)) vista = "fotos";
+  if (codigo) pintarHijos();
+  cargar(false);
 })();
 </script>

@@ -258,7 +258,7 @@ dialog h2 { font-size: 34px; }
     </div>
 
     <div id="v-chicos" role="tabpanel" aria-labelledby="tab-chicos" hidden>
-      <p class="bajada">El perfil de cada chico: quién lo retira, autorizaciones, salud y documentos. La familia lo completa desde su link.</p>
+      <p class="bajada">El perfil de cada chico: quién lo retira, autorizaciones, salud y documentos. La familia lo completa desde su página, donde entra con el DNI del chico.</p>
       <div class="acc" style="margin-top:16px">
         <button type="button" id="nuevo">+ Agregar un chico</button>
         <button type="button" id="traer">Traer a los inscriptos por la web</button>
@@ -274,10 +274,10 @@ dialog h2 { font-size: 34px; }
     </div>
 
     <div id="v-mails" role="tabpanel" aria-labelledby="tab-mails" hidden>
-      <p class="bajada">El mail con el link del cuaderno, uno por familia. Se arma con la lista de «Chicos»: actualizala primero. No sale nada hasta que toques «Mandar».</p>
+      <p class="bajada">El mail para que cada familia entre a su página, uno por familia. Se arma con la lista de «Chicos»: actualizala primero. No sale nada hasta que toques «Mandar».</p>
       <div class="hoja">
         <label class="campo"><span>Texto del mail</span><textarea id="texto-mail" rows="9" maxlength="3000"></textarea></label>
-        <p class="chiquito">Donde dice {nombre} va el nombre de cada chico. El botón con su link y el pie se agregan solos.</p>
+        <p class="chiquito">Donde dice {nombre} va el nombre de cada chico. El botón para entrar y el pie se agregan solos.</p>
         <div><button type="button" class="boton amarillo" id="mandar-todos" disabled>Mandar</button></div>
         <p class="chiquito" id="msg-mails" aria-live="polite"></p>
       </div>
@@ -296,16 +296,16 @@ dialog h2 { font-size: 34px; }
     <label class="campo"><span>Mail de la familia</span><input type="text" id="f-mail" inputmode="email" maxlength="200" placeholder="Si son dos, separalos con una coma"></label>
     <label class="campo"><span>WhatsApp de la familia</span><input type="tel" id="f-telefono" maxlength="30" placeholder="11 1234-5678"></label>
     <label class="campo"><span>Fecha de nacimiento</span><input type="date" id="f-nacimiento" min="2010-01-01"></label>
-    <label class="campo"><span>DNI</span><input type="text" id="f-dni" inputmode="numeric" maxlength="12"></label>
+    <label class="campo"><span>DNI (con este número entra la familia)</span><input type="text" id="f-dni" inputmode="numeric" maxlength="12"></label>
     <label class="campo"><span>Obra social</span><input type="text" id="f-obra" maxlength="80"></label>
     <label class="campo"><span>N° de afiliado</span><input type="text" id="f-afiliado" maxlength="40"></label>
     <label class="campo"><span>Notas del equipo</span><textarea id="f-salud" maxlength="800" rows="2" placeholder="La familia no las ve."></textarea></label>
-    <label class="check" id="f-activo-l"><input type="checkbox" id="f-activo" checked> Viene a la colonia (si lo destildás, su link deja de funcionar)</label>
+    <label class="check" id="f-activo-l"><input type="checkbox" id="f-activo" checked> Viene a la colonia (si lo destildás, la familia ya no puede entrar)</label>
     <p class="error" id="f-error" role="alert" hidden></p>
     <div class="acc">
       <button type="submit" class="boton amarillo" id="f-guardar">Guardar</button>
       <button type="button" class="boton" id="f-cerrar">Cancelar</button>
-      <button type="button" id="f-link">Cambiar el link</button>
+      <button type="button" id="f-link">Cerrar sus sesiones</button>
     </div>
   </form>
 </dialog>
@@ -554,15 +554,17 @@ dialog h2 { font-size: 34px; }
     d = d.replace(/^54/, "").replace(/^0/, "");
     return /^\d{10}$/.test(d) ? "549" + d : "";
   }
-  function textoLink(c) { return "¡Hola! Este es el cuaderno de " + primero(c.nombre) + " en la colonia El Candor. Ahí van a ver cada día los cambios, el baño, la comida, las novedades y las fotos de su grupo." + (c.lista && !c.faltan.length ? "" : " Antes de empezar, completen la ficha:") + "\n\n" + c.link + "\n\nEs solo para la familia: por favor, no lo compartan."; }
+  function pagina(c) { return c.link.split("#")[0]; }
+  function textoLink(c) { var n = primero(c.nombre); return "¡Hola! Ya está lista la página de " + n + " en la colonia El Candor: ahí van a ver el cuaderno de cada día y las fotos.\n\nEntrá a " + pagina(c) + "\nUsuario: el DNI de " + n + ", sin puntos\nContraseña: el mismo DNI" + (c.lista && !c.faltan.length ? "" : "\n\nAntes de empezar, completen la ficha."); }
+  function avisoDni(c) { return c.dni === "falta" ? '<br><span class="falta">Falta el DNI: la familia no puede entrar</span>' : c.dni === "revisar" ? '<br><span class="falta">Revisá el DNI: parece de un adulto, y con ese número entra la familia</span>' : ""; }
   function estadoFicha(c) { return c.cambios && c.lista ? '<span class="ojo-t">Ficha para revisar</span>' : !c.faltan.length && c.lista ? '<span class="ok-t">Ficha completa ✓</span>' : c.lista ? '<span class="ojo-t">Falta: ' + esc(lista(c.faltan)) + "</span>" : '<span class="ojo-t">La familia todavía no completó la ficha</span>'; }
   function pintarFichas() {
     var cs = datos.chicos || [], act = cs.filter(function (c) { return c.activo; }), ok = act.filter(function (c) { return c.lista && !c.faltan.length; }).length;
     $("cuenta-fichas").textContent = act.length ? ok + " de " + act.length + " fichas completas." : "";
     $("fichas").innerHTML = cs.map(function (c) {
       return '<section class="cuadro' + (c.activo ? "" : " baja") + '" data-n="' + esc(c.n) + '"><h3>' + esc(c.nombre) + "</h3>" +
-        '<p class="chiquito">' + (c.activo ? "" : "No viene: su link no funciona. ") + esc([c.edad !== "" ? c.edad + (c.edad === 1 ? " año" : " años") : "", c.grupo].filter(Boolean).join(" · ")) + "</p><p class=\"chiquito\">" + estadoFicha(c) + (c.mail ? "" : '<br><span class="falta">Falta el mail</span>') + "</p>" +
-        '<div class="acc"><button type="button" data-perfil>Ver perfil</button>' + (c.activo ? '<a href="https://wa.me/' + numeroWa(c.telefono) + "?text=" + encodeURIComponent(textoLink(c)) + '" target="_blank" rel="noopener">WhatsApp</a><button type="button" data-copiar>Copiar el link</button>' : "") + "</div></section>";
+        '<p class="chiquito">' + (c.activo ? "" : "No viene: la familia no puede entrar. ") + esc([c.edad !== "" ? c.edad + (c.edad === 1 ? " año" : " años") : "", c.grupo].filter(Boolean).join(" · ")) + "</p><p class=\"chiquito\">" + estadoFicha(c) + (c.mail ? "" : '<br><span class="falta">Falta el mail</span>') + (c.activo ? avisoDni(c) : "") + "</p>" +
+        '<div class="acc"><button type="button" data-perfil>Ver perfil</button>' + (c.activo ? '<a href="https://wa.me/' + numeroWa(c.telefono) + "?text=" + encodeURIComponent(textoLink(c)) + '" target="_blank" rel="noopener">WhatsApp</a><button type="button" data-copiar>Copiar el mensaje</button>' : "") + "</div></section>";
     }).join("") || '<p class="bajada">Todavía no hay chicos. Traé a los inscriptos por la web o agregalos uno por uno.</p>';
   }
   function deN(n) { return (datos.chicos || []).filter(function (c) { return c.n === n; })[0]; }
@@ -595,7 +597,7 @@ dialog h2 { font-size: 34px; }
     $("perfil").innerHTML =
       '<div class="perfil-cabeza">' + (p.foto ? '<img class="cara" src="' + esc(p.foto) + '" alt="Foto de ' + esc(c.nombre) + '">' : '<span class="cara" aria-hidden="true">' + esc(c.nombre.charAt(0)) + "</span>") +
       "<div><h2>" + esc(c.nombre) + '</h2><p class="bajada" style="margin-top:4px">' + esc([c.edad !== "" ? c.edad + (c.edad === 1 ? " año" : " años") : "", c.grupo].filter(Boolean).join(" · ")) + (c.activo ? "" : ' <span class="falta">· No viene</span>') + "</p></div></div>" +
-      '<div class="acc" style="margin-top:16px"><button type="button" data-p="editar">Editar</button>' + (c.activo ? '<a href="https://wa.me/' + wa + "?text=" + encodeURIComponent(textoLink(c)) + '" target="_blank" rel="noopener">Mandar el link por WhatsApp</a><button type="button" data-p="copiar">Copiar el link</button><a href="' + esc(c.link) + '" target="_blank" rel="noopener">Abrir su cuaderno</a>' : "") + "</div>" +
+      '<div class="acc" style="margin-top:16px"><button type="button" data-p="editar">Editar</button>' + (c.activo ? '<a href="https://wa.me/' + wa + "?text=" + encodeURIComponent(textoLink(c)) + '" target="_blank" rel="noopener">Mandar por WhatsApp</a><button type="button" data-p="copiar">Copiar el mensaje</button><a href="' + esc(c.link) + '" target="_blank" rel="noopener">Abrir su cuaderno</a>' : "") + "</div>" +
       (c.cambios ? '<div class="aviso-cambio"><b>' + (/ficha nueva/.test(c.cambios) ? "La familia completó la ficha" : "La familia cambió la ficha") + '</b><span>' + esc(c.cambios) + '</span><span>Confirmalo con la familia por teléfono, sobre todo si cambió quién lo retira.</span><button type="button" class="boton chico" data-p="revisada">Ya lo confirmé</button></div>' : "") +
       (c.faltan.length ? '<p class="ojo" style="margin-top:18px"><span><b>Falta:</b> ' + esc(lista(c.faltan)) + ".</span></p>" : "") +
       '<div class="dos">' +
@@ -622,8 +624,9 @@ dialog h2 { font-size: 34px; }
     }
   });
   function copiarLink(c, b) {
-    function listo() { b.textContent = "¡Copiado!"; setTimeout(function () { b.textContent = "Copiar el link"; }, 2200); }
-    try { navigator.clipboard.writeText(c.link).then(listo, function () { prompt("Copiá el link:", c.link); }); } catch (e) { prompt("Copiá el link:", c.link); }
+    function listo() { b.textContent = "¡Copiado!"; setTimeout(function () { b.textContent = "Copiar el mensaje"; }, 2200); }
+    var m = textoLink(c);
+    try { navigator.clipboard.writeText(m).then(listo, function () { prompt("Copiá el mensaje:", m); }); } catch (e) { prompt("Copiá el mensaje:", m); }
   }
 
   /* ---------- borradores de mail ---------- */
@@ -671,7 +674,7 @@ dialog h2 { font-size: 34px; }
     editando = c ? c.n : "";
     $("ficha-t").textContent = c ? "Editar a " + primero(c.nombre) : "Agregar un chico";
     $("f-nombre").value = c ? c.nombre : ""; $("f-grupo").value = c ? c.grupo : grupo; $("f-mail").value = c ? c.mail : ""; $("f-telefono").value = c ? c.telefono : ""; $("f-salud").value = c ? c.salud : "";
-    $("f-activo").checked = c ? c.activo : true; $("f-activo-l").hidden = !c; $("f-link").hidden = !c; $("f-link").textContent = "Cambiar el link"; $("f-link").classList.remove("armado");
+    $("f-activo").checked = c ? c.activo : true; $("f-activo-l").hidden = !c; $("f-link").hidden = !c; $("f-link").textContent = "Cerrar sus sesiones"; $("f-link").classList.remove("armado");
     $("f-error").hidden = true;
     if ($("ficha").showModal) $("ficha").showModal(); else $("ficha").setAttribute("open", "");
   }
@@ -689,9 +692,9 @@ dialog h2 { font-size: 34px; }
   });
   $("f-link").addEventListener("click", function () {
     var b = this;
-    if (!b.classList.contains("armado")) { b.classList.add("armado"); b.textContent = "El link anterior deja de andar. Tocá de nuevo"; return; }
+    if (!b.classList.contains("armado")) { b.classList.add("armado"); b.textContent = "Van a tener que entrar de nuevo. Tocá otra vez"; return; }
     b.disabled = true;
-    llamar({ accion: "link", n: editando }).then(function (res) { refrescarChicos(res); cerrarFicha(); $("msg-chicos").textContent = "Link cambiado: mandale el nuevo a la familia."; abrirPerfil(editando); globo("Link cambiado: mandale el nuevo a la familia."); })
+    llamar({ accion: "link", n: editando }).then(function (res) { refrescarChicos(res); cerrarFicha(); $("msg-chicos").textContent = "Sesiones cerradas."; abrirPerfil(editando); globo("Listo: para ver el cuaderno tienen que entrar de nuevo."); })
       .catch(function (e) { var m = manejar(e); if (m) { $("f-error").textContent = m; $("f-error").hidden = false; } else cerrarFicha(); })
       .then(function () { b.disabled = false; });
   });
