@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuaderno · El Candor</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#8fcdfb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Patrick+Hand&display=swap">
+<style>
+/* Layout: un cuaderno de comunicaciones. El día de hoy es la primera hoja, rayada y con el margen rosa; cada anotación va en su renglón con la hora en el margen. Los avisos van arriba, resaltados. Abajo, los días anteriores y la información de la colonia. */
+:root {
+  --paper: #fffefb; --card: #ffffff; --ink: #2b2733; --ink-soft: #5d5868;
+  --rojo: #c92a36; --naranja: #f2780c; --amarillo: #ffc22e; --verde: #2f7d3a; --azul: #2f7fd8; --rosa: #f2609a;
+  --cielo: #8fcdfb; --amarillo-suave: #ffe7a3; --verde-suave: #d4f2d2; --rosa-suave: #ffd3e4; --celeste-suave: #cfe8ff; --grid: #d3e4fa;
+  --cinta: rgba(244, 222, 150, 0.8); --polaroid: #ffffff; --polaroid-ink: #2b2733; --on-color: #2b2733; --sombra: rgba(43, 39, 51, 0.16);
+  --display: "Gochi Hand", "Comic Sans MS", "Chalkboard SE", "Segoe Print", cursive;
+  --body: "Patrick Hand", "Comic Sans MS", "Chalkboard SE", "Segoe Print", cursive;
+  --borde: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  --borde-chico: 8px 22px 10px 26px / 22px 8px 26px 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1e2b25; --card: #283a32; --ink: #f3f0e6; --ink-soft: #c2cbc3;
+    --rojo: #ff8f8f; --naranja: #ffb46b; --amarillo: #ffe07a; --verde: #9be29f; --azul: #93c9ff; --rosa: #ffa9cb;
+    --cielo: #3f6f93; --amarillo-suave: #4d4628; --verde-suave: #2f4d36; --rosa-suave: #553342; --celeste-suave: #2b4659; --grid: rgba(243, 240, 230, 0.12);
+    --cinta: rgba(244, 222, 150, 0.55); --polaroid: #f4f1e8; --polaroid-ink: #2b2733; --on-color: #2b2733; --sombra: rgba(0, 0, 0, 0.4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1e2b25; --card: #283a32; --ink: #f3f0e6; --ink-soft: #c2cbc3;
+  --rojo: #ff8f8f; --naranja: #ffb46b; --amarillo: #ffe07a; --verde: #9be29f; --azul: #93c9ff; --rosa: #ffa9cb;
+  --cielo: #3f6f93; --amarillo-suave: #4d4628; --verde-suave: #2f4d36; --rosa-suave: #553342; --celeste-suave: #2b4659; --grid: rgba(243, 240, 230, 0.12);
+  --cinta: rgba(244, 222, 150, 0.55); --polaroid: #f4f1e8; --polaroid-ink: #2b2733; --on-color: #2b2733; --sombra: rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 20px; line-height: 1.45; overflow-x: hidden; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--azul); text-underline-offset: 3px; }
+.envoltura { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+.cielo { display: block; width: 100%; height: clamp(46px, 6vw, 74px); background: repeating-linear-gradient(-25deg, var(--cielo) 0 6px, transparent 6px 9px); border-bottom: 3px solid var(--ink); border-radius: 0 0 50% 40% / 0 0 14px 10px; }
+.menu { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; padding-block: 12px 0; }
+.marca { font-family: var(--display); font-size: 28px; color: var(--ink); text-decoration: none; margin-right: auto; }
+.marca b { color: var(--rojo); font-weight: 400; }
+.menu a:not(.marca) { font-family: var(--display); font-size: 22px; color: var(--ink); text-decoration: underline wavy var(--verde) 2px; text-underline-offset: 6px; }
+
+main { padding-block: clamp(22px, 4vw, 40px) 64px; }
+.titular { font-size: clamp(44px, 7vw, 70px); display: inline-block; text-decoration: underline wavy var(--naranja) 3px; text-underline-offset: 12px; text-decoration-skip-ink: none; }
+.bajada { margin-top: 14px; max-width: 60ch; font-size: 21px; color: var(--ink-soft); }
+.chiquito { font-size: 18px; color: var(--ink-soft); }
+
+.hoja { position: relative; margin-top: 28px; max-width: 620px; background: var(--card); border: 3px solid var(--ink); border-radius: var(--borde); padding: clamp(20px, 4vw, 32px); box-shadow: 0 8px 20px var(--sombra); display: grid; gap: 18px; }
+.hoja::before { content: ""; position: absolute; top: -16px; left: 50%; width: 120px; height: 30px; margin-left: -60px; background: var(--cinta); transform: rotate(-3deg); }
+.campo { display: grid; gap: 6px; }
+.campo > span, .paso { font-family: var(--display); font-size: 23px; }
+.paso b { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 8px; background: var(--amarillo); color: var(--on-color); border: 2.5px solid var(--ink); border-radius: 50%; font-weight: 400; font-size: 20px; }
+input[type="password"], input[type="text"], select { font: inherit; font-size: 21px; color: var(--ink); background: var(--paper); border: 2.5px solid var(--ink); border-radius: var(--borde-chico); padding: 8px 12px; width: 100%; min-width: 0; }
+input:focus-visible, select:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
+.fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.fila input { flex: 1 1 200px; }
+.check { display: flex; gap: 10px; align-items: center; font-size: 19px; cursor: pointer; }
+.check input { flex: none; width: 20px; height: 20px; accent-color: var(--verde); }
+.error { color: var(--rojo); font-size: 20px; }
+
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--display); font-size: 24px; line-height: 1.1; color: var(--ink); background: var(--card); border: 3px solid var(--ink); border-radius: var(--borde); padding: 9px 22px 11px; text-decoration: none; cursor: pointer; box-shadow: 3px 4px 0 var(--ink); transition: transform 0.15s; }
+.boton:hover { transform: translate(-1px, -2px) rotate(-1.5deg); }
+.boton:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.boton.amarillo { background: var(--amarillo); color: var(--on-color); }
+.boton:disabled { opacity: 0.55; cursor: wait; transform: none; }
+.boton.grande { font-size: 30px; padding: 16px 28px 18px; width: 100%; }
+.boton:focus-visible, .solapa:focus-visible, .check input:focus-visible, .menu a:focus-visible, label.boton:focus-within { outline: 3px dashed var(--azul); outline-offset: 3px; }
+
+.hoja { max-width: none; }
+.solapas { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 20px; }
+.solapa { font-family: var(--display); font-size: 21px; padding: 4px 16px 6px; border: 2.5px solid var(--ink); border-radius: var(--borde-chico); background: var(--card); color: var(--ink); cursor: pointer; }
+.solapa[aria-pressed="true"] { background: var(--verde-suave); box-shadow: 2px 3px 0 var(--ink); }
+main { max-width: 760px; }
+.actualizado { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin-top: 14px; font-size: 18px; color: var(--ink-soft); }
+.actualizado button { font: inherit; color: var(--azul); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; cursor: pointer; }
+.actualizado button:focus-visible, .mas:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
+
+.pagina { position: relative; margin-top: 30px; border: 3px solid var(--ink); border-radius: var(--borde); background-color: var(--card); background-image: linear-gradient(90deg, transparent 72px, var(--rosa-suave) 72px, var(--rosa-suave) 74px, transparent 74px); padding: 18px 18px 20px 0; box-shadow: 0 8px 20px var(--sombra); }
+.pagina.hoy::before { content: ""; position: absolute; top: -16px; left: 50%; width: 120px; height: 30px; margin-left: -60px; background: var(--cinta); transform: rotate(-3deg); }
+.pagina h2 { font-size: clamp(28px, 6vw, 36px); padding-left: 88px; }
+.cuenta { padding-left: 88px; margin-top: 4px; font-size: 18px; color: var(--ink-soft); }
+.renglones { list-style: none; margin: 10px 0 0; padding: 0; }
+.renglon { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; padding: 8px 0 9px; border-top: 2px solid var(--grid); }
+.renglon time { text-align: right; padding-right: 10px; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.renglon b { font-family: var(--display); font-weight: 400; font-size: 23px; line-height: 1.2; padding: 0 9px 2px; border-radius: 8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.t-panal b, .t-bano b, .t-ropa b, .t-solar b { background: var(--celeste-suave); } .t-comida b, .t-siesta b { background: var(--amarillo-suave); } .t-novedad b { background: var(--verde-suave); }
+.renglon .nota { white-space: pre-line; overflow-wrap: anywhere; margin-top: 2px; }
+.renglon.t-aviso { background: var(--rosa-suave); }
+.nada { padding-left: 88px; margin-top: 8px; color: var(--ink-soft); }
+.titulo-info { margin-top: 48px; font-size: clamp(32px, 6vw, 42px); }
+.info { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; margin-top: 18px; }
+.info section { background: var(--card); border: 2.5px solid var(--ink); border-radius: var(--borde-chico); padding: 14px 18px 16px; }
+.info h3 { font-size: 25px; color: var(--rojo); }
+.info p { margin-top: 4px; white-space: pre-line; overflow-wrap: anywhere; }
+.acciones { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 24px; }
+.mas { margin-top: 24px; }
+.privado { margin-top: 26px; font-size: 18px; color: var(--ink-soft); }
+@media (max-width: 560px) {
+  .pagina { background-image: linear-gradient(90deg, transparent 58px, var(--rosa-suave) 58px, var(--rosa-suave) 60px, transparent 60px); padding-right: 12px; }
+  .pagina h2, .cuenta, .nada { padding-left: 70px; }
+  .renglon { grid-template-columns: 58px minmax(0, 1fr); gap: 12px; }
+  .renglon time { padding-right: 7px; font-size: 18px; line-height: 1.65; }
+  .titular { font-size: 40px; }
+}
+/* solapas y ficha */
+.vistas .solapa { text-decoration: none; }
+.vistas .solapa[aria-selected="true"] { background: var(--amarillo); color: var(--on-color); box-shadow: 2px 3px 0 var(--ink); }
+.solapa:focus-visible { outline: 3px dashed var(--azul); outline-offset: 3px; }
+.pendiente { margin-top: 20px; background: var(--amarillo-suave); border: 3px solid var(--ink); border-radius: var(--borde-chico); padding: 14px 18px 16px; display: grid; gap: 10px; justify-items: start; }
+.pendiente b { font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.15; }
+.ficha { display: grid; gap: 26px; margin-top: 24px; }
+.bloque { margin: 0; min-width: 0; background: var(--card); border: 3px solid var(--ink); border-radius: var(--borde); padding: 12px clamp(14px, 4vw, 26px) 24px; display: grid; gap: 16px; }
+.bloque legend { font-family: var(--display); font-size: 30px; padding: 0 10px; }
+.campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+.campos .ancho { grid-column: 1 / -1; }
+.campo small { font-size: 17px; color: var(--ink-soft); font-family: var(--body); }
+input[type="date"], input[type="tel"], input[type="email"], textarea { font: inherit; font-size: 21px; color: var(--ink); background: var(--paper); border: 2.5px solid var(--ink); border-radius: var(--borde-chico); padding: 8px 12px; width: 100%; min-width: 0; }
+textarea { resize: vertical; min-height: 92px; }
+textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
+.mal input, .mal textarea, .mal .si-no span { border-color: var(--rojo); }
+.mal > span, .mal .pregunta { color: var(--rojo); }
+.docs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.doc { border: 2.5px dashed var(--ink-soft); border-radius: 14px; padding: 12px 14px 14px; display: grid; gap: 8px; align-content: start; }
+.doc.ok { border-style: solid; border-color: var(--verde); background: var(--verde-suave); }
+.doc.error { border-color: var(--rojo); }
+.doc h3 { font-size: 24px; }
+.doc .est { font-size: 18px; line-height: 1.3; }
+.doc img { display: block; width: 100%; max-height: 170px; object-fit: contain; background: var(--paper); border-radius: 8px; }
+.doc .botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.doc label.boton { font-size: 20px; padding: 6px 14px 8px; box-shadow: 2px 3px 0 var(--ink); }
+.doc.subiendo label.boton { opacity: 0.55; pointer-events: none; }
+.adulto { border: 2.5px solid var(--ink); border-radius: 14px; padding: 12px 14px 16px; display: grid; gap: 12px; background: var(--paper); }
+.adulto input[type="text"], .adulto input[type="tel"] { background: var(--card); }
+.adulto .cabeza { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.adulto h3 { font-size: 24px; }
+.quitar { font: inherit; font-size: 18px; color: var(--rojo); background: none; border: 0; text-decoration: underline; padding: 6px 0; cursor: pointer; }
+.pregunta { font-size: 20px; }
+.pregunta b { display: block; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.15; }
+.si-no { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.si-no label { position: relative; cursor: pointer; }
+.si-no input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.si-no span { display: inline-block; font-family: var(--display); font-size: 21px; padding: 5px 16px 7px; border: 2.5px solid var(--ink); border-radius: var(--borde-chico); background: var(--card); }
+.si-no input:checked + span { background: var(--amarillo); color: var(--on-color); box-shadow: 2px 3px 0 var(--ink); }
+.si-no input:focus-visible + span { outline: 3px dashed var(--azul); outline-offset: 2px; }
+.guardado { border: 3px solid var(--verde); background: var(--verde-suave); border-radius: var(--borde-chico); padding: 14px 18px; }
+@media (max-width: 620px) { .campos, .docs { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .boton { transition: none; } }
+</style>
+
+<div class="cielo" aria-hidden="true"></div>
+<header class="envoltura" style="max-width:760px">
+  <nav class="menu" aria-label="Secciones">
+    <a class="marca" href="index.html">El <b>Candor</b></a>
+  </nav>
+</header>
+
+<main class="envoltura">
+  <h1 class="titular" id="titulo">El cuaderno</h1>
+  <div class="solapas" id="hijos" role="group" aria-label="Elegir cuaderno" hidden></div>
+  <div class="solapas vistas" id="vistas" role="tablist" aria-label="Secciones del cuaderno" hidden>
+    <button type="button" class="solapa" role="tab" id="tab-dias" aria-controls="v-dias" aria-selected="true">Cuaderno</button>
+    <button type="button" class="solapa" role="tab" id="tab-ficha" aria-controls="v-ficha" aria-selected="false">Ficha</button>
+    <a class="solapa" id="ir-fotos" href="familias.html">Fotos</a>
+  </div>
+  <div class="pendiente" id="pendiente" hidden><b id="pendiente-t"></b><button type="button" class="boton amarillo" id="ir-ficha" style="font-size:21px">Completar la ficha</button></div>
+  <section id="v-dias" role="tabpanel" aria-labelledby="tab-dias">
+  <p class="actualizado" id="actualizado" hidden><span id="cuando"></span><button type="button" id="actualizar">Actualizar</button></p>
+  <p class="bajada" id="estado" aria-live="polite">Abriendo el cuaderno…</p>
+  <div id="dias"></div>
+  <button type="button" class="boton mas" id="mas" hidden>Ver todos los días</button>
+  <div id="pie" hidden>
+    <h2 class="titulo-info">Sobre la colonia</h2>
+    <div class="info" id="info"></div>
+    <div class="acciones">
+      <a class="boton amarillo" id="wa" href="#" target="_blank" rel="noopener" hidden>Escribirnos por WhatsApp</a>
+    </div>
+    <p class="privado">Este link es solo para la familia. Si se lo mandaste a alguien por error, avisanos y te damos uno nuevo.</p>
+  </div>
+  </section>
+  <section id="v-ficha" role="tabpanel" aria-labelledby="tab-ficha" hidden>
+    <p class="bajada" id="ficha-estado" aria-live="polite"></p>
+    <form class="hoja" id="form-dni" style="max-width:520px" autocomplete="off" hidden>
+      <label class="campo"><span id="dni-l">DNI</span><input type="text" id="dni-abrir" inputmode="numeric" maxlength="12"></label>
+      <p class="chiquito">La ficha tiene datos personales, por eso lo pedimos cada vez.</p>
+      <p class="error" id="dni-error" role="alert" hidden></p>
+      <div><button type="submit" class="boton amarillo" id="dni-btn">Abrir la ficha</button></div>
+    </form>
+
+    <form class="ficha" id="form-ficha" novalidate autocomplete="on" hidden>
+      <fieldset class="bloque">
+        <legend>Fotos y documentos</legend>
+        <p class="chiquito">Se guardan en el momento. Las del DNI las puede abrir solo la dirección de la colonia.</p>
+        <div class="docs" id="docs"></div>
+      </fieldset>
+
+      <fieldset class="bloque">
+        <legend>Datos</legend>
+        <div class="campos">
+          <label class="campo ancho"><span>Nombre y apellido</span><input type="text" id="d-nombre" maxlength="80" autocomplete="off"></label>
+          <label class="campo"><span>Fecha de nacimiento</span><input type="date" id="d-nacimiento" min="2010-01-01"></label>
+          <label class="campo"><span>Número de DNI</span><input type="text" id="d-dni" inputmode="numeric" maxlength="12" autocomplete="off"></label>
+          <label class="campo"><span>Obra social o prepaga</span><input type="text" id="d-obra" maxlength="80" placeholder="Si no tiene, escribí «No tiene»" autocomplete="off"></label>
+          <label class="campo"><span>N° de afiliado</span><input type="text" id="d-afiliado" maxlength="40" autocomplete="off"></label>
+          <label class="campo ancho"><span>Domicilio</span><input type="text" id="d-domicilio" maxlength="120" autocomplete="street-address" placeholder="Calle, número y localidad"></label>
+          <label class="campo"><span>Mail de la familia</span><input type="text" id="d-mail" inputmode="email" maxlength="200"><small>Ahí llegan los avisos. Si son dos, separalos con una coma.</small></label>
+          <label class="campo"><span>WhatsApp de la familia</span><input type="tel" id="d-telefono" maxlength="30" autocomplete="tel"></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="bloque">
+        <legend>Salud</legend>
+        <label class="campo"><span>Alergias, medicación, enfermedades o cuidados</span><textarea id="d-salud" rows="4" maxlength="1200"></textarea><small>También lo que no puede comer. Si no hay nada, dejalo vacío.</small></label>
+      </fieldset>
+
+      <fieldset class="bloque">
+        <legend>Adultos</legend>
+        <p class="chiquito" id="adultos-txt"></p>
+        <div id="adultos" style="display:grid;gap:14px"></div>
+        <div><button type="button" class="boton" id="otro-adulto" style="font-size:20px">+ Agregar otro adulto</button></div>
+      </fieldset>
+
+      <fieldset class="bloque">
+        <legend>Autorizaciones</legend>
+        <div id="autorizaciones" style="display:grid;gap:20px"></div>
+      </fieldset>
+
+      <fieldset class="bloque">
+        <legend>Para terminar</legend>
+        <label class="campo"><span>Nombre de quien completa la ficha</span><input type="text" id="f-quien" maxlength="80" autocomplete="name"></label>
+        <label class="check" id="acepta-l"><input type="checkbox" id="f-acepta"> <span id="acepta-t"></span></label>
+        <p class="error" id="ficha-error" role="alert" hidden></p>
+        <button type="submit" class="boton amarillo grande" id="ficha-guardar">Guardar la ficha</button>
+        <p class="guardado" id="ficha-ok" role="status" hidden></p>
+      </fieldset>
+    </form>
+  </section>
+</main>
+<datalist id="vinculos"><option value="Mamá"><option value="Papá"><option value="Abuela"><option value="Abuelo"><option value="Tía"><option value="Tío"><option value="Niñera"><option value="Tutor"></datalist>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  "use strict";
+  var AJ = window.EL_CANDOR || {};
+  var API_URL = AJ.api || "";
+  try { var mApi = /[?&]api=([^&]+)/.exec(location.search); if (mApi) API_URL = decodeURIComponent(mApi[1]); } catch (e) {}
+  var WHATSAPP = String(AJ.whatsapp || "").replace(/\D/g, "");
+  var GUARDADOS = "elcandor-cuadernos";
+  var DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+  var codigo = "", todo = false, datos = null, ultima = 0, turno = 0, vista = "dias";
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  // Los cuadernos que se abrieron en este celular: los hermanos quedan juntos, en solapas.
+  function guardados() { try { var g = JSON.parse(localStorage.getItem(GUARDADOS) || "[]"); return Array.isArray(g) ? g.filter(function (x) { return x && x.c; }) : []; } catch (e) { return []; } }
+  function recordar(g) { try { localStorage.setItem(GUARDADOS, JSON.stringify(g.slice(-6))); } catch (e) {} }
+  function delLink() { var h = location.hash.replace(/^#/, "").toLowerCase(); return /^[a-z0-9]{20,40}$/.test(h) ? h : ""; }
+  function fechaLarga(iso) { var p = iso.split("-"), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); return DIAS[d.getUTCDay()] + " " + d.getUTCDate() + " de " + MESES[d.getUTCMonth()]; }
+
+  function cargar(silencioso) {
+    if (!codigo) { $("estado").hidden = false; $("estado").textContent = "Para ver el cuaderno, abrí el link que te mandamos por WhatsApp."; return; }
+    if (!API_URL) { $("estado").textContent = "El cuaderno todavía no está conectado."; return; }
+    var pedido = ++turno, c = codigo;
+    $("actualizar").disabled = true;
+    if (!silencioso) { $("estado").hidden = false; $("estado").textContent = datos ? "Actualizando…" : "Abriendo el cuaderno…"; }
+    fetch(API_URL, { method: "POST", body: JSON.stringify({ accion: "cuaderno", codigo: c, todo: todo }) })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) { var e = new Error((res && res.error) || ""); e.codigo = res && res.codigo; throw e; }
+        if (pedido !== turno) return;
+        datos = res; ultima = Date.now();
+        var g = guardados().filter(function (x) { return x.c !== c; }); g.push({ c: c, n: res.nombre }); recordar(g);
+        pintar();
+      })
+      .catch(function (e) {
+        if (pedido !== turno) return;
+        if (e && e.codigo === "link") {
+          recordar(guardados().filter(function (x) { return x.c !== c; }));
+          datos = null; $("dias").innerHTML = ""; $("mas").hidden = true; $("actualizado").hidden = true; $("vistas").hidden = true; $("pendiente").hidden = true; $("titulo").textContent = "El cuaderno"; pintarHijos();
+          $("estado").textContent = e.message; $("estado").hidden = false; return;
+        }
+        $("estado").hidden = false;
+        $("estado").textContent = datos ? "No se pudo actualizar. Revisá la conexión." : "No pudimos abrir el cuaderno. Revisá la conexión y probá de nuevo.";
+        if (!datos) { $("cuando").textContent = ""; $("actualizado").hidden = false; }
+      })
+      .then(function () { if (pedido === turno) $("actualizar").disabled = false; });
+  }
+
+  function pintarHijos() {
+    var g = guardados();
+    $("hijos").hidden = g.length < 2;
+    $("hijos").innerHTML = g.slice().sort(function (a, b) { return String(a.n).localeCompare(String(b.n), "es"); }).map(function (x) { return '<button type="button" class="solapa" data-c="' + esc(x.c) + '" aria-pressed="' + (x.c === codigo) + '">' + esc(x.n || "Cuaderno") + "</button>"; }).join("");
+  }
+  // «3 pañales · 1 vez al baño»
+  function cuenta(items) {
+    function n(k) { return items.filter(function (i) { return i.tipo === k; }).length; }
+    var p = n("panal"), b = n("bano"), r = n("ropa"), t = [];
+    if (p) t.push(p + (p === 1 ? " pañal" : " pañales"));
+    if (b) t.push(b + (b === 1 ? " vez al baño" : " veces al baño"));
+    if (r) t.push(r + (r === 1 ? " cambio de ropa" : " cambios de ropa"));
+    return t.join(" · ");
+  }
+  function renglon(i) {
+    return '<li class="renglon t-' + esc(i.tipo) + '"><time>' + esc(i.hora) + "</time><div><b>" + esc(i.tipo === "aviso" ? "Aviso para la familia" : i.que) + "</b>" + (i.detalle ? " " + esc(i.detalle) : "") + (i.nota ? '<div class="nota">' + esc(i.nota) + "</div>" : "") + "</div></li>";
+  }
+  function pagina(d, esHoy) {
+    var avisos = d.items.filter(function (i) { return i.tipo === "aviso"; }), resto = d.items.filter(function (i) { return i.tipo !== "aviso"; }), c = cuenta(d.items);
+    return '<section class="pagina' + (esHoy ? " hoy" : "") + '"><h2>' + (esHoy ? "Hoy, " : "") + esc(esHoy ? fechaLarga(d.fecha) : fechaLarga(d.fecha).replace(/^./, function (x) { return x.toUpperCase(); })) + "</h2>" +
+      (c ? '<p class="cuenta">' + c + "</p>" : "") +
+      (d.items.length ? '<ul class="renglones">' + avisos.concat(resto).map(renglon).join("") + "</ul>" : '<p class="nada">Todavía no hay nada anotado.</p>') + "</section>";
+  }
+  function pintar() {
+    var n = datos.nombre;
+    $("titulo").textContent = "El cuaderno de " + n; document.title = "Cuaderno de " + n + " · El Candor";
+    pintarHijos();
+    $("estado").hidden = true; $("actualizado").hidden = false;
+    var d = new Date(); $("cuando").textContent = "Actualizado a las " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + ".";
+    var dias = datos.dias.slice();
+    if (!dias.length || dias[0].fecha !== datos.hoy) dias.unshift({ fecha: datos.hoy, items: [] });
+    $("dias").innerHTML = dias.map(function (x) { return pagina(x, x.fecha === datos.hoy); }).join("");
+    $("mas").hidden = !datos.hayMas; $("mas").disabled = false;
+    $("info").innerHTML = (datos.info || []).map(function (x) { return "<section>" + (x.titulo ? "<h3>" + esc(x.titulo) + "</h3>" : "") + "<p>" + esc(x.texto) + "</p></section>"; }).join("");
+    if (WHATSAPP) { $("wa").href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("Hola, soy de la familia de " + n + ". "); $("wa").hidden = false; }
+    $("pie").hidden = false; $("vistas").hidden = false;
+    $("ir-fotos").href = "familias.html" + location.search + "#" + codigo;
+    $("pendiente-t").textContent = datos.fichaLista ? "A la ficha de " + n + " le falta: " + lista(datos.faltan) + "." : "Falta completar la ficha de " + n + ".";
+    ver(vista);
+  }
+
+  /* ---------- solapas: cuaderno, ficha y fotos ---------- */
+  function ver(v) {
+    ["dias", "ficha"].forEach(function (k) { $("v-" + k).hidden = k !== v; $("tab-" + k).setAttribute("aria-selected", k === v ? "true" : "false"); });
+    vista = v; $("pendiente").hidden = v === "ficha" || !datos || (datos.fichaLista && !datos.faltan.length);
+    if (v === "ficha" && !ficha && !abriendo && $("form-dni").hidden) abrirFicha("");
+  }
+  $("tab-dias").addEventListener("click", function () { ver("dias"); });
+  $("tab-ficha").addEventListener("click", function () { ver("ficha"); });
+  $("ir-ficha").addEventListener("click", function () { ver("ficha"); $("tab-ficha").scrollIntoView({ block: "nearest" }); });
+
+  /* ---------- ficha ---------- */
+  var DOCS = [["frente", "DNI, frente", "Si tenés un PDF con los dos lados, subilo acá.", true], ["dorso", "DNI, dorso", "", true], ["foto", "Foto", "De frente y con buena luz: nos ayuda a reconocer a cada chico.", false], ["apto", "Apto físico", "Opcional: si ya lo tenés, subilo acá.", true]];
+  var AUT = [
+    ["panal", "Cambio de pañal", "Autorizo al equipo a cambiarle el pañal e higienizarlo cuando haga falta.", [["Sí", "Sí, autorizo"], ["No", "No autorizo"], ["No usa", "No usa pañal"]]],
+    ["solar", "Protector solar", "Autorizo al equipo a ponerle protector solar durante el día.", [["Sí", "Sí, autorizo"], ["No", "No autorizo"]]],
+    ["fotos", "Fotos", "Autorizo a que aparezca en las fotos de la colonia que ven las familias de su grupo.", [["Sí", "Sí, autorizo"], ["No", "No autorizo"]]]
+  ];
+  var CAMPOS = ["nombre", "nacimiento", "dni", "obra", "afiliado", "domicilio", "mail", "telefono", "salud"];
+  var ficha = null, dniAbierto = "", nAdulto = 0, subiendo = 0, abriendo = false;
+  var tactil = false; try { tactil = window.matchMedia("(pointer: coarse)").matches; } catch (e) {}
+  function lista(l) { return l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l.join(""); }
+  function llamar(cuerpo) {
+    return fetch(API_URL, { method: "POST", body: JSON.stringify(cuerpo) })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (res) { if (!res || !res.ok) { var e = new Error((res && res.error) || ""); e.codigo = res && res.codigo; throw e; } return res; });
+  }
+  function textoError(e) { return e && e.codigo ? e.message : "No pudimos conectar. Revisá la conexión y probá de nuevo."; }
+  function cerrarFicha() { ficha = null; abriendo = false; dniAbierto = ""; $("form-ficha").hidden = true; $("form-dni").hidden = true; $("ficha-estado").textContent = ""; $("ficha-ok").hidden = true; $("dni-abrir").value = ""; $("dni-error").hidden = true; }
+
+  function abrirFicha(dni) {
+    var c = codigo, b = $("dni-btn"); abriendo = true;
+    $("ficha-estado").hidden = false; $("ficha-estado").textContent = "Abriendo la ficha…"; $("dni-error").hidden = true; b.disabled = true;
+    llamar({ accion: "ficha", codigo: c, dni: dni }).then(function (res) {
+      if (c !== codigo) return;
+      if (res.pideDni) {
+        $("dni-l").textContent = "DNI de " + res.nombre; $("form-dni").hidden = false; $("ficha-estado").textContent = "Para abrir la ficha, escribí el número de DNI de " + res.nombre + ".";
+        return;
+      }
+      ficha = res; dniAbierto = dni; $("form-dni").hidden = true; llenarFicha();
+    }).catch(function (e) {
+      if (c !== codigo) return;
+      if (!$("form-dni").hidden || e.codigo === "dni") { $("form-dni").hidden = false; $("ficha-estado").textContent = ""; $("dni-error").textContent = textoError(e); $("dni-error").hidden = false; }
+      else $("ficha-estado").textContent = textoError(e);
+    }).then(function () { b.disabled = false; abriendo = false; });
+  }
+  $("form-dni").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var v = $("dni-abrir").value.replace(/\D/g, "");
+    if (v.length < 7) { $("dni-error").textContent = "Escribí el número de DNI completo, sin puntos."; $("dni-error").hidden = false; return; }
+    abrirFicha(v);
+  });
+
+  function claveBorrador() { return "elcandor-ficha-" + codigo; }
+  function leerBorrador() { try { return JSON.parse(sessionStorage.getItem(claveBorrador()) || "null"); } catch (e) { return null; } }
+  function guardarBorrador() { if (ficha) try { sessionStorage.setItem(claveBorrador(), JSON.stringify(leerFicha())); } catch (e) {} }
+  function borrarBorrador() { try { sessionStorage.removeItem(claveBorrador()); } catch (e) {} }
+
+  function estadoFicha() {
+    var f = ficha.faltan;
+    $("ficha-estado").innerHTML = ficha.actualizada && !f.length ? "La ficha de " + esc(ficha.nombre) + " está completa. Si cambia algo, modificalo acá y guardá." :
+      "Completala antes del primer día. " + (ficha.actualizada && f.length ? "Todavía falta: <b>" + esc(lista(f)) + "</b>." : "Las fotos se guardan al subirlas; lo demás, con el botón del final.");
+  }
+  function llenarFicha() {
+    var b = leerBorrador(), d = b ? b.datos : ficha.datos, n = ficha.nombre;
+    estadoFicha();
+    CAMPOS.forEach(function (k) { $("d-" + k).value = d[k] || ""; });
+    $("d-nacimiento").max = datos ? datos.hoy : "";
+    $("adultos-txt").textContent = "Mamá, papá y todas las personas que puedan venir a buscar a " + n + ". A quien no esté en esta lista no se lo entregamos.";
+    $("adultos").innerHTML = ""; nAdulto = 0;
+    var ads = b ? b.adultos : ficha.adultos; (ads.length ? ads : [{}]).forEach(agregarAdulto);
+    $("autorizaciones").innerHTML = AUT.map(function (a) {
+      return '<div role="radiogroup" aria-labelledby="a-' + a[0] + '" data-aut="' + a[0] + '"><p class="pregunta" id="a-' + a[0] + '"><b>' + a[1] + "</b>" + a[2] + '</p><div class="si-no">' +
+        a[3].map(function (o) { return '<label><input type="radio" name="aut-' + a[0] + '" value="' + o[0] + '"' + (d[a[0]] === o[0] ? " checked" : "") + "><span>" + o[1] + "</span></label>"; }).join("") + "</div></div>";
+    }).join("");
+    $("f-quien").value = (b && b.quien) || ""; $("f-acepta").checked = false;
+    $("acepta-t").textContent = "Soy mamá, papá o tutor de " + n + ", los datos son correctos y acepto que la colonia los guarde para su cuidado.";
+    pintarDocs(); $("ficha-error").hidden = true; $("form-ficha").hidden = false;
+  }
+
+  function agregarAdulto(a) {
+    nAdulto++; var k = "ad" + nAdulto; a = a || {};
+    $("adultos").insertAdjacentHTML("beforeend", '<div class="adulto" data-k="' + k + '"><div class="cabeza"><h3></h3><button type="button" class="quitar">Quitar</button></div><div class="campos">' +
+      '<label class="campo ancho"><span>Nombre y apellido</span><input type="text" data-c="nombre" maxlength="80" autocomplete="off"></label>' +
+      '<label class="campo"><span>Vínculo</span><input type="text" data-c="vinculo" maxlength="40" list="vinculos" placeholder="Mamá, abuelo, niñera…" autocomplete="off"></label>' +
+      '<label class="campo"><span>DNI</span><input type="text" data-c="dni" inputmode="numeric" maxlength="15" autocomplete="off"></label>' +
+      '<label class="campo ancho"><span>Teléfono</span><input type="tel" data-c="telefono" maxlength="30" autocomplete="off"></label></div>' +
+      '<label class="check"><input type="checkbox" data-c="retira"> Puede retirarlo de la colonia</label><label class="check"><input type="checkbox" data-c="emergencia"> Llamar en una emergencia</label></div>');
+    var el = $("adultos").lastElementChild;
+    ["nombre", "vinculo", "dni", "telefono"].forEach(function (c) { el.querySelector('[data-c="' + c + '"]').value = a[c] || ""; });
+    ["retira", "emergencia"].forEach(function (c) { el.querySelector('[data-c="' + c + '"]').checked = a[c] === true; });
+    numerar();
+  }
+  function numerar() {
+    var l = $("adultos").querySelectorAll(".adulto");
+    l.forEach(function (x, i) { x.querySelector("h3").textContent = "Adulto " + (i + 1); x.querySelector(".quitar").hidden = l.length < 2; });
+    $("otro-adulto").hidden = l.length >= 8;
+  }
+  $("otro-adulto").addEventListener("click", function () { agregarAdulto({}); $("adultos").lastElementChild.querySelector("input").focus(); });
+  $("adultos").addEventListener("click", function (ev) { var b = ev.target.closest(".quitar"); if (b) { b.closest(".adulto").remove(); numerar(); guardarBorrador(); } });
+
+  function leerFicha() {
+    var d = {}; CAMPOS.forEach(function (k) { d[k] = $("d-" + k).value.trim(); });
+    AUT.forEach(function (a) { var r = document.querySelector('input[name="aut-' + a[0] + '"]:checked'); d[a[0]] = r ? r.value : ""; });
+    return {
+      datos: d, quien: $("f-quien").value.trim(),
+      adultos: Array.prototype.map.call($("adultos").querySelectorAll(".adulto"), function (x) {
+        function v(c) { return x.querySelector('[data-c="' + c + '"]'); }
+        return { nombre: v("nombre").value.trim(), vinculo: v("vinculo").value.trim(), dni: v("dni").value.trim(), telefono: v("telefono").value.trim(), retira: v("retira").checked, emergencia: v("emergencia").checked };
+      })
+    };
+  }
+  $("form-ficha").addEventListener("input", function (ev) { var m = ev.target.closest(".mal"); if (m) m.classList.remove("mal"); guardarBorrador(); });
+
+  // Devuelve el primer problema: { el, msg }. El script vuelve a controlar todo.
+  function problemaFicha(q) {
+    var d = q.datos; function dig(t) { return String(t || "").replace(/\D/g, ""); }
+    function en(k, m) { return { el: $("d-" + k), msg: m }; }
+    if (d.nombre.length < 3) return en("nombre", "Falta el nombre y apellido.");
+    if (!d.nacimiento || d.nacimiento > datos.hoy) return en("nacimiento", "Revisá la fecha de nacimiento.");
+    if (!/^\d{7,8}$/.test(dig(d.dni))) return en("dni", "Revisá el número de DNI.");
+    if (d.obra.length < 2) return en("obra", "Falta la obra social. Si no tiene, escribí «No tiene».");
+    if (d.domicilio.length < 4) return en("domicilio", "Falta el domicilio.");
+    var ms = d.mail.split(/[,;\s]+/).filter(Boolean);
+    if (!ms.length || ms.length > 3 || !ms.every(function (m) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m); })) return en("mail", "Revisá el mail de la familia.");
+    if (dig(d.telefono).length < 8) return en("telefono", "Revisá el WhatsApp de la familia.");
+    var cajas = $("adultos").querySelectorAll(".adulto");
+    for (var i = 0; i < q.adultos.length; i++) {
+      var a = q.adultos[i], de = function (c) { return cajas[i].querySelector('[data-c="' + c + '"]'); };
+      if (a.nombre.length < 3) return { el: de("nombre"), msg: "Falta el nombre del adulto " + (i + 1) + ". Si sobra, tocá «Quitar»." };
+      if (a.vinculo.length < 2) return { el: de("vinculo"), msg: "Falta el vínculo de " + a.nombre + "." };
+      if (a.retira && a.dni.replace(/[^0-9a-z]/gi, "").length < 6) return { el: de("dni"), msg: "Falta el DNI de " + a.nombre + ": lo pedimos cuando viene a retirar." };
+      if (dig(a.telefono).length < 8) return { el: de("telefono"), msg: "Revisá el teléfono de " + a.nombre + "." };
+    }
+    if (!q.adultos.some(function (a) { return a.retira; })) return { el: cajas[0].querySelector('[data-c="retira"]'), msg: "Marcá al menos un adulto que pueda retirarlo." };
+    if (!q.adultos.some(function (a) { return a.emergencia; })) return { el: cajas[0].querySelector('[data-c="emergencia"]'), msg: "Marcá a quién llamamos en una emergencia." };
+    for (var j = 0; j < AUT.length; j++) if (!d[AUT[j][0]]) return { el: document.querySelector('input[name="aut-' + AUT[j][0] + '"]'), msg: "Falta responder «" + AUT[j][1] + "»." };
+    if (q.quien.length < 3) return { el: $("f-quien"), msg: "Falta el nombre de quien completa la ficha." };
+    if (!$("f-acepta").checked) return { el: $("f-acepta"), msg: "Falta confirmar que sos mamá, papá o tutor." };
+    return null;
+  }
+  function errorFicha(msg, el) {
+    $("ficha-error").textContent = msg || ""; $("ficha-error").hidden = !msg; $("ficha-ok").hidden = true;
+    if (!el) return;
+    var caja = el.closest(".campo, [data-aut], .check"); if (caja) caja.classList.add("mal");
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    (caja || el).scrollIntoView({ block: "center" });
+  }
+  $("form-ficha").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (!ficha) return;
+    if (subiendo) { errorFicha("Esperá a que termine de subir el archivo."); return; }
+    $("form-ficha").querySelectorAll(".mal").forEach(function (x) { x.classList.remove("mal"); });
+    var q = leerFicha(), p = problemaFicha(q), b = $("ficha-guardar"), c = codigo;
+    if (p) { errorFicha(p.msg, p.el); return; }
+    errorFicha(""); b.disabled = true; b.textContent = "Guardando…";
+    llamar({ accion: "guardar-ficha", codigo: c, dni: dniAbierto, datos: q.datos, adultos: q.adultos, quien: q.quien, acepta: true }).then(function (res) {
+      if (c !== codigo) return;
+      borrarBorrador(); ficha = res; dniAbierto = q.datos.dni.replace(/\D/g, "");
+      if (datos) { datos.fichaLista = true; datos.faltan = res.faltan; datos.nombre = res.nombre; }
+      llenarFicha();
+      $("ficha-ok").textContent = res.faltan.length ? "Guardado. Todavía falta: " + lista(res.faltan) + "." : "¡Gracias! La ficha de " + res.nombre + " está completa.";
+      $("ficha-ok").hidden = false; $("ficha-ok").scrollIntoView({ block: "nearest" });
+    }).catch(function (e) { if (c === codigo) errorFicha(textoError(e)); }).then(function () { b.disabled = false; b.textContent = "Guardar la ficha"; });
+  });
+
+  /* ---------- fotos y documentos ---------- */
+  var docEstado = {};
+  function pintarDocs() {
+    $("docs").innerHTML = DOCS.map(function (d) {
+      var k = d[0], e = docEstado[k] || {}, ok = ficha.docs[k] || (k === "dorso" && ficha.docs.pdf), t = e.texto || (ficha.docs[k] ? "Cargado ✓" : ok ? "Está en el PDF del frente ✓" : d[2]);
+      return '<div class="doc' + (e.subiendo ? " subiendo" : e.mal ? " error" : ok ? " ok" : "") + '" data-doc="' + k + '"><h3>' + d[1] + "</h3>" + (e.url ? '<img src="' + esc(e.url) + '" alt="">' : "") + (t ? '<p class="est" role="status">' + esc(t) + "</p>" : "") +
+        '<div class="botones">' + (tactil ? '<label class="boton amarillo">Sacar foto<input type="file" class="oculto" accept="image/*" capture="environment"></label>' : "") +
+        '<label class="boton">' + (ficha.docs[k] ? "Cambiar" : "Elegir archivo") + '<input type="file" class="oculto" accept="image/*' + (d[3] ? ",application/pdf" : "") + '"></label></div></div>';
+    }).join("");
+  }
+  $("docs").addEventListener("change", function (ev) {
+    var inp = ev.target, caja = inp.closest("[data-doc]"), f = inp.files && inp.files[0]; if (!caja || !f) return;
+    ev.stopPropagation(); subirDoc(caja.getAttribute("data-doc"), f);
+  });
+  function subirDoc(k, f) {
+    var c = codigo, esPdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name || ""), conPdf = DOCS.filter(function (d) { return d[0] === k; })[0][3];
+    function estado(e) { if (c !== codigo || !ficha) return; docEstado[k] = e; pintarDocs(); }
+    if (esPdf && !conPdf) { estado({ mal: true, texto: "Acá va una foto, no un PDF." }); return; }
+    if (esPdf && f.size > 8 * 1024 * 1024) { estado({ mal: true, texto: "El PDF pesa más de 8 MB. Probá sacándole una foto." }); return; }
+    estado({ subiendo: true, texto: "Preparando…" }); subiendo++;
+    (esPdf ? aBase64(f).then(function (b) { return { b64: b, url: "" }; }) : achicar(f)).then(function (r) {
+      estado({ subiendo: true, texto: "Subiendo…", url: r.url });
+      return llamar({ accion: "documento", codigo: c, dni: dniAbierto, cual: k, archivo: r.b64 }).then(function (res) {
+        if (c !== codigo || !ficha) return;
+        ficha.docs = res.docs; ficha.faltan = res.faltan; if (datos) datos.faltan = res.faltan;
+        estadoFicha(); estado({ texto: esPdf ? "PDF cargado ✓" : "Cargado ✓", url: r.url });
+      });
+    }).catch(function (e) { estado({ mal: true, texto: e && e.message === "formato" ? "No pudimos leer ese archivo. Probá con «Sacar foto» o con otra imagen." : textoError(e) }); })
+      .then(function () { subiendo--; });
+  }
+  // La achica a 2000 px y la pasa a JPEG: se lee bien y sube rápido.
+  function achicar(archivo) {
+    return new Promise(function (ok, mal) {
+      var url = URL.createObjectURL(archivo), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(img.naturalWidth * k)); cv.height = Math.max(1, Math.round(img.naturalHeight * k));
+        var x = cv.getContext("2d"); x.fillStyle = "#ffffff"; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+        cv.toBlob(function (b) { if (!b) { mal(new Error("formato")); return; } aBase64(b).then(function (t) { ok({ b64: t, url: URL.createObjectURL(b) }); }, mal); }, "image/jpeg", 0.88);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); mal(new Error("formato")); };
+      img.src = url;
+    });
+  }
+  function aBase64(b) { return new Promise(function (ok, mal) { var r = new FileReader(); r.onload = function () { ok(String(r.result).replace(/^data:[^,]*,/, "")); }; r.onerror = function () { mal(new Error("formato")); }; r.readAsDataURL(b); }); }
+
+  function abrir(c) { cerrarFicha(); docEstado = {}; vista = "dias"; $("vistas").hidden = true; $("pendiente").hidden = true; $("v-ficha").hidden = true; $("v-dias").hidden = false; codigo = c; todo = false; datos = null; $("dias").innerHTML = ""; $("mas").hidden = true; $("pie").hidden = true; pintarHijos(); cargar(false); }
+  $("hijos").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-c]"); if (!b || b.getAttribute("data-c") === codigo) return;
+    try { history.replaceState(null, "", "#" + b.getAttribute("data-c")); } catch (e) {}
+    abrir(b.getAttribute("data-c"));
+  });
+  window.addEventListener("hashchange", function () { var c = delLink(); if (c && c !== codigo) abrir(c); });
+  $("actualizar").addEventListener("click", function () { cargar(false); });
+  $("mas").addEventListener("click", function () { todo = true; this.disabled = true; cargar(false); });
+  // Se actualiza solo cada dos minutos y al volver a la página.
+  setInterval(function () { if (!document.hidden && datos && Date.now() - ultima > 115000) cargar(true); }, 30000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && datos && Date.now() - ultima > 20000) cargar(true); });
+
+  var g0 = guardados();
+  codigo = delLink() || (g0.length ? g0[g0.length - 1].c : "");
+  if (/[?&]ficha\b/.test(location.search)) vista = "ficha";
+  pintarHijos(); cargar(false);
+})();
+</script>

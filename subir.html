@@ -104,7 +104,8 @@ input:focus-visible, select:focus-visible { outline: 3px dashed var(--azul); out
 <header class="envoltura">
   <nav class="menu" aria-label="Secciones">
     <a class="marca" href="index.html">El <b>Candor</b></a>
-    <a href="familias.html">Ver el álbum</a>
+    <a href="equipo.html">Cuaderno del día</a>
+    <a href="familias.html#equipo">Ver el álbum</a>
   </nav>
 </header>
 
@@ -138,6 +139,7 @@ input:focus-visible, select:focus-visible { outline: 3px dashed var(--azul); out
       </div>
       <p class="chiquito" id="sin-grupos" hidden>Todavía no hay grupos cargados: las fotos van a «Todos».</p>
       <label class="boton amarillo grande" id="elegir"><span id="elegir-txt">Elegir fotos</span><input type="file" id="archivos" class="oculto" accept="image/*" multiple></label>
+      <p class="cuidado" id="sin-permiso" hidden></p>
       <p class="cuidado"><b>Antes de subir</b>, mirá que no haya chicos cambiándose, en el baño o en una situación que a su familia no le gustaría ver. Las familias pueden descargar las fotos.</p>
     </div>
     <p class="estado" id="estado" aria-live="polite"></p>
@@ -232,7 +234,15 @@ input:focus-visible, select:focus-visible { outline: 3px dashed var(--azul); out
     if (grupos.indexOf(grupoSel) < 0) grupoSel = "";
     $("bloque-grupo").hidden = !grupos.length;
     $("sin-grupos").hidden = !!grupos.length;
+    avisoPermisos();
     pintarGrupos();
+  }
+  // Los chicos del grupo elegido que no pueden salir en las fotos.
+  function avisoPermisos() {
+    var l = (datos.sinFotos || []).filter(function (c) { return !grupoSel || !c.grupo || c.grupo === grupoSel; });
+    var no = l.filter(function (c) { return c.no; }), falta = l.filter(function (c) { return !c.no; }), t = function (x) { return esc(x.map(function (c) { return c.nombre; }).join(", ")); };
+    $("sin-permiso").hidden = !l.length;
+    $("sin-permiso").innerHTML = (no.length ? "<b>No pueden salir en las fotos:</b> " + t(no) + ". " : "") + (falta.length ? "<b>Todavía no autorizaron:</b> " + t(falta) + "." : "");
   }
   function avisoSemana() {
     var hoy = (datos && datos.hoy) || "", s = ((datos && datos.semanas) || []).filter(function (x) { return x.nombre === $("semana").value; })[0];
@@ -245,7 +255,7 @@ input:focus-visible, select:focus-visible { outline: 3px dashed var(--azul); out
       return '<button type="button" class="solapa" data-v="' + esc(g) + '" aria-pressed="' + (g === grupoSel) + '">' + esc(g || "Todos") + "</button>";
     }).join("");
   }
-  $("grupos").addEventListener("click", function (ev) { var b = ev.target.closest(".solapa"); if (b) { grupoSel = b.getAttribute("data-v"); pintarGrupos(); } });
+  $("grupos").addEventListener("click", function (ev) { var b = ev.target.closest(".solapa"); if (b) { grupoSel = b.getAttribute("data-v"); pintarGrupos(); avisoPermisos(); } });
 
   /* ---------- elegir, achicar y subir ---------- */
   $("archivos").addEventListener("change", function () {

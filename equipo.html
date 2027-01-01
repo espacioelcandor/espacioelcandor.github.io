@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuaderno del día · El Candor</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#8fcdfb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Patrick+Hand&display=swap">
+<style>
+/* Layout: la misma hoja de dibujo de subir.html, para usar con una mano. Tres solapas: anotar (chicos → qué → guardar, con la barra fija abajo), lo anotado en el día, y los chicos con su link. */
+:root {
+  --paper: #fffefb; --card: #ffffff; --ink: #2b2733; --ink-soft: #5d5868;
+  --rojo: #c92a36; --naranja: #f2780c; --amarillo: #ffc22e; --verde: #2f7d3a; --azul: #2f7fd8; --rosa: #f2609a;
+  --cielo: #8fcdfb; --amarillo-suave: #ffe7a3; --verde-suave: #d4f2d2; --rosa-suave: #ffd3e4; --celeste-suave: #cfe8ff;
+  --cinta: rgba(244, 222, 150, 0.8); --polaroid: #ffffff; --polaroid-ink: #2b2733; --on-color: #2b2733; --sombra: rgba(43, 39, 51, 0.16);
+  --display: "Gochi Hand", "Comic Sans MS", "Chalkboard SE", "Segoe Print", cursive;
+  --body: "Patrick Hand", "Comic Sans MS", "Chalkboard SE", "Segoe Print", cursive;
+  --borde: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  --borde-chico: 8px 22px 10px 26px / 22px 8px 26px 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1e2b25; --card: #283a32; --ink: #f3f0e6; --ink-soft: #c2cbc3;
+    --rojo: #ff8f8f; --naranja: #ffb46b; --amarillo: #ffe07a; --verde: #9be29f; --azul: #93c9ff; --rosa: #ffa9cb;
+    --cielo: #3f6f93; --amarillo-suave: #4d4628; --verde-suave: #2f4d36; --rosa-suave: #553342; --celeste-suave: #2b4659;
+    --cinta: rgba(244, 222, 150, 0.55); --polaroid: #f4f1e8; --polaroid-ink: #2b2733; --on-color: #2b2733; --sombra: rgba(0, 0, 0, 0.4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1e2b25; --card: #283a32; --ink: #f3f0e6; --ink-soft: #c2cbc3;
+  --rojo: #ff8f8f; --naranja: #ffb46b; --amarillo: #ffe07a; --verde: #9be29f; --azul: #93c9ff; --rosa: #ffa9cb;
+  --cielo: #3f6f93; --amarillo-suave: #4d4628; --verde-suave: #2f4d36; --rosa-suave: #553342; --celeste-suave: #2b4659;
+  --cinta: rgba(244, 222, 150, 0.55); --polaroid: #f4f1e8; --polaroid-ink: #2b2733; --on-color: #2b2733; --sombra: rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 20px; line-height: 1.45; overflow-x: hidden; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.05; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--azul); text-underline-offset: 3px; }
+.envoltura { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+.cielo { display: block; width: 100%; height: clamp(46px, 6vw, 74px); background: repeating-linear-gradient(-25deg, var(--cielo) 0 6px, transparent 6px 9px); border-bottom: 3px solid var(--ink); border-radius: 0 0 50% 40% / 0 0 14px 10px; }
+.menu { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; padding-block: 12px 0; }
+.marca { font-family: var(--display); font-size: 28px; color: var(--ink); text-decoration: none; margin-right: auto; }
+.marca b { color: var(--rojo); font-weight: 400; }
+.menu a:not(.marca) { font-family: var(--display); font-size: 22px; color: var(--ink); text-decoration: underline wavy var(--verde) 2px; text-underline-offset: 6px; }
+
+main { padding-block: clamp(22px, 4vw, 40px) 64px; }
+.titular { font-size: clamp(44px, 7vw, 70px); display: inline-block; text-decoration: underline wavy var(--naranja) 3px; text-underline-offset: 12px; text-decoration-skip-ink: none; }
+.bajada { margin-top: 14px; max-width: 60ch; font-size: 21px; color: var(--ink-soft); }
+.chiquito { font-size: 18px; color: var(--ink-soft); }
+
+.hoja { position: relative; margin-top: 28px; max-width: 620px; background: var(--card); border: 3px solid var(--ink); border-radius: var(--borde); padding: clamp(20px, 4vw, 32px); box-shadow: 0 8px 20px var(--sombra); display: grid; gap: 18px; }
+.hoja::before { content: ""; position: absolute; top: -16px; left: 50%; width: 120px; height: 30px; margin-left: -60px; background: var(--cinta); transform: rotate(-3deg); }
+.campo { display: grid; gap: 6px; }
+.campo > span, .paso { font-family: var(--display); font-size: 23px; }
+.paso b { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 8px; background: var(--amarillo); color: var(--on-color); border: 2.5px solid var(--ink); border-radius: 50%; font-weight: 400; font-size: 20px; }
+input[type="password"], input[type="text"], select { font: inherit; font-size: 21px; color: var(--ink); background: var(--paper); border: 2.5px solid var(--ink); border-radius: var(--borde-chico); padding: 8px 12px; width: 100%; min-width: 0; }
+input:focus-visible, select:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
+.fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.fila input { flex: 1 1 200px; }
+.check { display: flex; gap: 10px; align-items: center; font-size: 19px; cursor: pointer; }
+.check input { flex: none; width: 20px; height: 20px; accent-color: var(--verde); }
+.error { color: var(--rojo); font-size: 20px; }
+
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--display); font-size: 24px; line-height: 1.1; color: var(--ink); background: var(--card); border: 3px solid var(--ink); border-radius: var(--borde); padding: 9px 22px 11px; text-decoration: none; cursor: pointer; box-shadow: 3px 4px 0 var(--ink); transition: transform 0.15s; }
+.boton:hover { transform: translate(-1px, -2px) rotate(-1.5deg); }
+.boton:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.boton.amarillo { background: var(--amarillo); color: var(--on-color); }
+.boton:disabled { opacity: 0.55; cursor: wait; transform: none; }
+.boton.grande { font-size: 30px; padding: 16px 28px 18px; width: 100%; }
+.boton:focus-visible, .solapa:focus-visible, .check input:focus-visible, .menu a:focus-visible, label.boton:focus-within { outline: 3px dashed var(--azul); outline-offset: 3px; }
+
+.hoja { max-width: none; }
+.solapas { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.solapa { font-family: var(--display); font-size: 21px; padding: 4px 16px 6px; border: 2.5px solid var(--ink); border-radius: var(--borde-chico); background: var(--card); color: var(--ink); cursor: pointer; }
+.solapa[aria-pressed="true"], .solapa[aria-selected="true"] { background: var(--verde-suave); box-shadow: 2px 3px 0 var(--ink); }
+.solapas.vistas { margin-top: 22px; }
+.arriba { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: space-between; align-items: flex-end; }
+.boton.chico { font-size: 19px; padding: 5px 14px 7px; box-shadow: 2px 3px 0 var(--ink); }
+.boton.link { background: none; border: 0; box-shadow: none; padding: 2px 4px; font-size: 19px; color: var(--azul); text-decoration: underline; }
+.boton.rojo { color: var(--rojo); }
+input[type="date"], input[type="time"], input[type="tel"], input[type="email"], textarea { font: inherit; font-size: 21px; color: var(--ink); background: var(--paper); border: 2.5px solid var(--ink); border-radius: var(--borde-chico); padding: 8px 12px; width: 100%; min-width: 0; }
+textarea { resize: vertical; min-height: 92px; }
+textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
+.chiquito + .solapas { margin-top: 0; }
+
+/* chicos para elegir */
+.elegir { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.nene { position: relative; cursor: pointer; }
+.nene input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.nene > span { display: block; height: 100%; border: 2.5px solid var(--ink); border-radius: var(--borde-chico); background: var(--card); padding: 7px 12px 8px; }
+.nene b { display: block; font-family: var(--display); font-weight: 400; font-size: 23px; line-height: 1.1; overflow-wrap: anywhere; }
+.nene small { display: block; font-size: 16px; line-height: 1.25; color: var(--ink-soft); }
+.nene input:checked + span { background: var(--amarillo); color: var(--on-color); box-shadow: 2px 3px 0 var(--ink); }
+.nene input:checked + span small { color: var(--on-color); }
+.nene input:focus-visible + span { outline: 3px dashed var(--azul); outline-offset: 2px; }
+.ojo { font-size: 18px; background: var(--rosa-suave); border: 2px dashed var(--ink-soft); border-radius: var(--borde-chico); padding: 8px 14px; display: grid; gap: 4px; }
+.ojo b { font-family: var(--display); font-weight: 400; font-size: 20px; }
+
+/* qué pasó */
+.tipos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.tipo { font-family: var(--display); font-size: 23px; line-height: 1.1; min-height: 58px; padding: 8px 10px 10px; border: 3px solid var(--ink); border-radius: var(--borde-chico); color: var(--ink); background: var(--card); cursor: pointer; }
+.t-panal, .t-bano, .t-ropa, .t-solar { background: var(--celeste-suave); } .t-comida, .t-siesta { background: var(--amarillo-suave); } .t-novedad { background: var(--verde-suave); } .t-aviso { background: var(--rosa-suave); }
+.tipo[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--naranja); transform: rotate(-1deg); }
+.tipo:focus-visible { outline: 3px dashed var(--azul); outline-offset: 5px; }
+.cuando { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+/* barra de abajo */
+.barra { position: sticky; bottom: 0; z-index: 3; margin-top: 18px; background: var(--paper); border-top: 3px solid var(--ink); padding: 12px 0 max(12px, env(safe-area-inset-bottom, 0px)); display: grid; gap: 8px; }
+.barra .que { font-size: 19px; min-height: 1.4em; }
+.globo { position: fixed; left: 50%; bottom: 128px; transform: translateX(-50%); z-index: 5; width: max-content; max-width: calc(100vw - 32px); display: flex; gap: 12px; align-items: center; background: var(--ink); color: var(--paper); font-size: 19px; padding: 9px 16px 10px; border-radius: 12px; box-shadow: 0 8px 20px var(--sombra); }
+.globo button { font: inherit; font-family: var(--display); color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 4px; }
+
+/* lo anotado */
+.cuadro { background: var(--card); border: 3px solid var(--ink); border-radius: var(--borde); padding: 16px 18px; margin-top: 18px; }
+.cuadro h3 { font-size: 27px; }
+.reg { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 2px 10px; align-items: start; padding: 8px 0; border-top: 2px dotted var(--ink-soft); }
+.reg:first-of-type { margin-top: 8px; }
+.reg .h { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.reg b { font-family: var(--display); font-weight: 400; font-size: 21px; }
+.reg .nota { white-space: pre-line; overflow-wrap: anywhere; }
+.reg button, .acc button, .acc a { font-family: var(--display); font-size: 18px; color: var(--ink); background: var(--card); border: 2px solid var(--ink); border-radius: var(--borde-chico); padding: 3px 11px 5px; cursor: pointer; text-decoration: none; }
+.reg button.armado, .acc button.armado { background: var(--rosa-suave); }
+.quien { font-size: 16px; color: var(--ink-soft); }
+
+/* chicos y links */
+.fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-top: 18px; }
+.fichas .cuadro { margin: 0; display: grid; gap: 8px; align-content: start; }
+.fichas .baja { opacity: 0.6; }
+.acc { display: flex; flex-wrap: wrap; gap: 8px; }
+.acc button:focus-visible, .acc a:focus-visible, .reg button:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
+.falta { color: var(--rojo); }
+/* perfil */
+.ok-t { color: var(--verde); } .ojo-t { color: var(--rojo); }
+.perfil-cabeza { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; align-items: center; margin-top: 20px; }
+.perfil-cabeza .cara { width: 120px; aspect-ratio: 1; object-fit: cover; border: 3px solid var(--ink); border-radius: 18px; background: var(--celeste-suave); display: grid; place-items: center; font-family: var(--display); font-size: 54px; }
+.perfil-cabeza h2 { font-size: clamp(32px, 6vw, 46px); }
+.aviso-cambio { margin-top: 18px; background: var(--rosa-suave); border: 3px solid var(--ink); border-radius: var(--borde-chico); padding: 14px 18px; display: grid; gap: 10px; justify-items: start; }
+.aviso-cambio b { font-family: var(--display); font-weight: 400; font-size: 23px; }
+.dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; margin-top: 18px; align-items: start; }
+.dos .cuadro { margin: 0; }
+.dato { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 2px 12px; padding: 6px 0; border-top: 2px dotted var(--ink-soft); }
+.dato:first-of-type { margin-top: 8px; }
+.dato dt, .dato .k { color: var(--ink-soft); }
+.dato .v { overflow-wrap: anywhere; white-space: pre-line; }
+.persona { padding: 10px 0; border-top: 2px dotted var(--ink-soft); display: grid; gap: 6px; justify-items: start; }
+.persona b { font-family: var(--display); font-weight: 400; font-size: 23px; line-height: 1.1; }
+.etq { display: inline-block; font-family: var(--display); font-size: 18px; padding: 1px 11px 3px; border: 2px solid var(--ink); border-radius: var(--borde-chico); background: var(--card); }
+.etq.si { background: var(--verde-suave); } .etq.no { background: var(--rosa-suave); } .etq.falta { background: var(--amarillo-suave); color: var(--ink); }
+.etqs { display: flex; flex-wrap: wrap; gap: 6px; }
+/* mails */
+.mail { display: grid; gap: 8px; }
+.mail .cuerpo { white-space: pre-line; background: var(--paper); border: 2px solid var(--ink-soft); border-radius: 12px; padding: 12px 14px; font-size: 18px; }
+.mail summary { cursor: pointer; color: var(--azul); font-size: 19px; }
+dialog { border: 3px solid var(--ink); border-radius: 18px; background: var(--card); color: var(--ink); padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); }
+dialog::backdrop { background: rgba(20, 24, 22, 0.6); }
+dialog form { display: grid; gap: 14px; padding: 20px; }
+dialog h2 { font-size: 34px; }
+
+@media (max-width: 560px) {
+  .elegir, .tipos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hoja { padding: 18px 14px; }
+  #panel .titular { font-size: 34px; }
+  #panel .arriba { align-items: center; flex-wrap: nowrap; }
+  .solapas.vistas { gap: 6px; flex-wrap: nowrap; }
+  .solapas.vistas .solapa { font-size: 19px; padding: 5px 10px 7px; white-space: nowrap; }
+  .barra .boton.grande { font-size: 26px; padding: 11px 20px 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .boton, .tipo { transition: none; } }
+</style>
+
+<div class="cielo" aria-hidden="true"></div>
+<header class="envoltura">
+  <nav class="menu" aria-label="Secciones">
+    <a class="marca" href="index.html">El <b>Candor</b></a>
+    <a href="subir.html">Subir fotos</a>
+  </nav>
+</header>
+
+<main class="envoltura">
+  <section id="entrar">
+    <h1 class="titular">Cuaderno del día</h1>
+    <p class="bajada">Para el equipo de El Candor. Lo que anotes acá lo ve cada familia en el cuaderno de su hijo, en el momento.</p>
+    <form class="hoja" id="form-clave" autocomplete="off" style="max-width:620px">
+      <label class="campo"><span>Tu nombre</span><input type="text" id="quien" maxlength="40" autocomplete="given-name" placeholder="Para saber quién anotó"></label>
+      <label class="campo"><span>Contraseña del equipo</span><input type="password" id="clave" autocomplete="current-password" required maxlength="100"></label>
+      <label class="check"><input type="checkbox" id="recordar" checked> Recordarla en este celular</label>
+      <div><button type="submit" class="boton amarillo" id="btn-entrar">Entrar</button></div>
+      <p class="error" id="error" role="alert" hidden></p>
+      <p class="chiquito">Es la misma contraseña que usan para subir fotos.</p>
+    </form>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="arriba">
+      <h1 class="titular">Cuaderno del día</h1>
+      <button type="button" class="boton chico" id="salir">Salir</button>
+    </div>
+    <div class="solapas vistas" role="tablist" aria-label="Vistas">
+      <button type="button" class="solapa" role="tab" data-vista="anotar" id="tab-anotar" aria-controls="v-anotar" aria-selected="true">Anotar</button>
+      <button type="button" class="solapa" role="tab" data-vista="dia" id="tab-dia" aria-controls="v-dia" aria-selected="false">Lo anotado</button>
+      <button type="button" class="solapa" role="tab" data-vista="chicos" id="tab-chicos" aria-controls="v-chicos" aria-selected="false">Chicos</button>
+      <button type="button" class="solapa" role="tab" data-vista="mails" id="tab-mails" aria-controls="v-mails" aria-selected="false">Mails</button>
+    </div>
+
+    <div id="v-anotar" role="tabpanel" aria-labelledby="tab-anotar">
+      <div class="hoja">
+        <div class="campo" role="group" aria-labelledby="l-quien">
+          <span class="paso" id="l-quien"><b>1</b>¿Quién?</span>
+          <div class="solapas" id="filtro-grupo" role="group" aria-label="Grupo"></div>
+          <div class="elegir" id="elegir"></div>
+          <div><button type="button" class="boton link" id="todos">Elegir a todos</button></div>
+          <div class="ojo" id="ojo" aria-live="polite" hidden></div>
+        </div>
+        <div class="campo" role="group" aria-labelledby="l-que">
+          <span class="paso" id="l-que"><b>2</b>¿Qué pasó?</span>
+          <div class="tipos" id="tipos"></div>
+        </div>
+        <div class="campo" id="bloque-detalle" role="group" aria-label="Detalle" hidden>
+          <div class="solapas" id="detalles"></div>
+        </div>
+        <label class="campo" id="bloque-nota" hidden><span id="nota-l">Nota</span><textarea id="nota" maxlength="800" rows="3"></textarea></label>
+        <div class="cuando">
+          <label class="campo"><span>Hora</span><input type="time" id="hora"></label>
+          <label class="campo"><span>Día</span><input type="date" id="fecha"></label>
+        </div>
+      </div>
+      <div class="barra">
+        <p class="que" id="que" aria-live="polite"></p>
+        <p class="error" id="error-anotar" role="alert" hidden></p>
+        <button type="button" class="boton amarillo grande" id="guardar" disabled>Anotar</button>
+      </div>
+    </div>
+
+    <div id="v-dia" role="tabpanel" aria-labelledby="tab-dia" hidden>
+      <label class="campo" style="max-width:260px;margin-top:22px"><span>Día</span><input type="date" id="ver-fecha"></label>
+      <div id="lista-dia" aria-live="polite"></div>
+    </div>
+
+    <div id="v-chicos" role="tabpanel" aria-labelledby="tab-chicos" hidden>
+      <p class="bajada">El perfil de cada chico: quién lo retira, autorizaciones, salud y documentos. La familia lo completa desde su link.</p>
+      <div class="acc" style="margin-top:16px">
+        <button type="button" id="nuevo">+ Agregar un chico</button>
+        <button type="button" id="traer">Traer a los inscriptos por la web</button>
+      </div>
+      <p class="bajada" id="cuenta-fichas" style="margin-top:14px"></p>
+      <p class="chiquito" id="msg-chicos" aria-live="polite" style="margin-top:8px"></p>
+      <div class="fichas" id="fichas"></div>
+    </div>
+
+    <div id="v-perfil" role="region" aria-label="Perfil" hidden>
+      <div class="acc" style="margin-top:20px"><button type="button" id="volver">← Volver a los chicos</button></div>
+      <div id="perfil" aria-live="polite"></div>
+    </div>
+
+    <div id="v-mails" role="tabpanel" aria-labelledby="tab-mails" hidden>
+      <p class="bajada">El mail con el link del cuaderno, uno por familia. Se arma con la lista de «Chicos»: actualizala primero. No sale nada hasta que toques «Mandar».</p>
+      <div class="hoja">
+        <label class="campo"><span>Texto del mail</span><textarea id="texto-mail" rows="9" maxlength="3000"></textarea></label>
+        <p class="chiquito">Donde dice {nombre} va el nombre de cada chico. El botón con su link y el pie se agregan solos.</p>
+        <div><button type="button" class="boton amarillo" id="mandar-todos" disabled>Mandar</button></div>
+        <p class="chiquito" id="msg-mails" aria-live="polite"></p>
+      </div>
+      <div class="fichas" id="mails"></div>
+    </div>
+  </section>
+</main>
+
+<div class="globo" id="globo" role="status" hidden><span id="globo-txt"></span><button type="button" id="deshacer">Deshacer</button></div>
+
+<dialog id="ficha" aria-labelledby="ficha-t">
+  <form id="form-ficha" method="dialog" autocomplete="off">
+    <h2 id="ficha-t">Agregar un chico</h2>
+    <label class="campo"><span>Nombre y apellido</span><input type="text" id="f-nombre" maxlength="80" required></label>
+    <label class="campo"><span>Grupo</span><input type="text" id="f-grupo" maxlength="40" list="grupos-lista" placeholder="Si lo dejás vacío, sale de la edad"><datalist id="grupos-lista"></datalist></label>
+    <label class="campo"><span>Mail de la familia</span><input type="text" id="f-mail" inputmode="email" maxlength="200" placeholder="Si son dos, separalos con una coma"></label>
+    <label class="campo"><span>WhatsApp de la familia</span><input type="tel" id="f-telefono" maxlength="30" placeholder="11 1234-5678"></label>
+    <label class="campo"><span>Fecha de nacimiento</span><input type="date" id="f-nacimiento" min="2010-01-01"></label>
+    <label class="campo"><span>DNI</span><input type="text" id="f-dni" inputmode="numeric" maxlength="12"></label>
+    <label class="campo"><span>Obra social</span><input type="text" id="f-obra" maxlength="80"></label>
+    <label class="campo"><span>N° de afiliado</span><input type="text" id="f-afiliado" maxlength="40"></label>
+    <label class="campo"><span>Notas del equipo</span><textarea id="f-salud" maxlength="800" rows="2" placeholder="La familia no las ve."></textarea></label>
+    <label class="check" id="f-activo-l"><input type="checkbox" id="f-activo" checked> Viene a la colonia (si lo destildás, su link deja de funcionar)</label>
+    <p class="error" id="f-error" role="alert" hidden></p>
+    <div class="acc">
+      <button type="submit" class="boton amarillo" id="f-guardar">Guardar</button>
+      <button type="button" class="boton" id="f-cerrar">Cancelar</button>
+      <button type="button" id="f-link">Cambiar el link</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  "use strict";
+  var AJ = window.EL_CANDOR || {};
+  var API_URL = AJ.api || "";
+  try { var mApi = /[?&]api=([^&]+)/.exec(location.search); if (mApi) API_URL = decodeURIComponent(mApi[1]); } catch (e) {}
+  var GUARDADA = "elcandor-equipo", NOMBRE = "elcandor-quien";
+
+  var clave = "", datos = null, sel = {}, tipo = "", detalle = "", grupo = "", ultimos = [], relojGlobo = 0, ocupado = false, horaTocada = false, pedido = "", editando = "";
+  var delDia = null;   // lo que se ve en «Lo anotado», que puede ser otro día
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function guardar(v, recordar) {
+    try { localStorage.removeItem(GUARDADA); sessionStorage.removeItem(GUARDADA); if (v) (recordar ? localStorage : sessionStorage).setItem(GUARDADA, v); } catch (e) {}
+  }
+  function leer(k) { try { return localStorage.getItem(k) || sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function error(msg) { $("error").textContent = msg || ""; $("error").hidden = !msg; }
+  function primero(n) { return String(n || "").split(/\s+/)[0]; }
+  function ahora(op) {
+    try { return new Intl.DateTimeFormat(op === "hora" ? "en-GB" : "en-CA", op === "hora" ? { timeZone: "America/Argentina/Buenos_Aires", hour: "2-digit", minute: "2-digit", hourCycle: "h23" } : { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+    catch (e) { var d = new Date(); return op === "hora" ? ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) : d.toISOString().slice(0, 10); }
+  }
+  function lista(ns) { return ns.length > 1 ? ns.slice(0, -1).join(", ") + " y " + ns[ns.length - 1] : ns.join(""); }
+
+  function llamar(cuerpo) {
+    cuerpo.clave = clave;
+    return fetch(API_URL, { method: "POST", body: JSON.stringify(cuerpo) })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) { var e = new Error((res && res.error) || "sin respuesta"); e.codigo = res && res.codigo; throw e; }
+        return res;
+      });
+  }
+  function mensaje(e) {
+    if (e && e.codigo === "clave") return "La contraseña no es correcta. Revisala y probá de nuevo.";
+    if (e && (e.codigo === "cuaderno" || e.message === "viejo" || !datos && e.codigo === "datos")) return "El cuaderno todavía no está activado en el script de Google.";
+    if (e && e.codigo) return e.message;
+    return "No pudimos conectar. Revisá la conexión y probá de nuevo.";
+  }
+  // Si cambiaron la contraseña, vuelve a la entrada; si no, devuelve el texto del error.
+  function manejar(e) {
+    if (e && e.codigo === "clave") { salir(); error("La contraseña del equipo cambió. Pedí la nueva."); return ""; }
+    return mensaje(e);
+  }
+
+  /* ---------- entrar y salir ---------- */
+  function entrar(v, silencioso) {
+    if (!API_URL) { error("El cuaderno todavía no está conectado."); return; }
+    clave = v; $("btn-entrar").disabled = true; $("btn-entrar").textContent = "Entrando…"; error("");
+    llamar({ accion: "dia" }).then(function (res) {
+      if (!res.tipos) throw new Error("viejo");
+      if (!silencioso) { guardar(v, $("recordar").checked); try { localStorage.setItem(NOMBRE, $("quien").value.trim()); } catch (e) {} }
+      datos = res; delDia = res;
+      $("entrar").hidden = true; $("panel").hidden = false;
+      ponerAhora(); pintarTodo();
+    }).catch(function (e) {
+      if (e.codigo === "clave") guardar("");
+      if (!silencioso || e.codigo !== "clave") error(mensaje(e));
+    }).then(function () { $("btn-entrar").disabled = false; $("btn-entrar").textContent = "Entrar"; });
+  }
+  $("form-clave").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var v = $("clave").value.trim();
+    if (!v) { error("Escribí la contraseña."); $("clave").focus(); return; }
+    entrar(v, false);
+  });
+  function salir() {
+    guardar(""); clave = ""; datos = null; delDia = null; sel = {};
+    $("panel").hidden = true; $("entrar").hidden = false; $("clave").value = "";
+  }
+  $("salir").addEventListener("click", salir);
+  document.querySelector(".vistas").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-vista]"); if (!b) return;
+    vista(b.getAttribute("data-vista")); if (b.getAttribute("data-vista") === "mails") cargarMails();
+  });
+  function pintarTodo() { pintarGrupos(); pintarElegir(); pintarTipos(); pintarDia(); pintarFichas(); }
+
+  /* ---------- anotar ---------- */
+  function activos() { return (datos.chicos || []).filter(function (c) { return c.activo; }); }
+  function elegidos() { return activos().filter(function (c) { return sel[c.n]; }); }
+  function tipoSel() { return (datos.tipos || []).filter(function (t) { return t.k === tipo; })[0]; }
+  function ponerAhora() {
+    horaTocada = false; $("hora").value = ahora("hora"); $("fecha").value = ahora("dia"); $("fecha").max = ahora("dia"); $("ver-fecha").max = ahora("dia");
+    if (!$("ver-fecha").value) $("ver-fecha").value = datos ? datos.fecha : ahora("dia");
+  }
+  function pintarGrupos() {
+    var gs = [];
+    activos().forEach(function (c) { if (c.grupo && gs.indexOf(c.grupo) < 0) gs.push(c.grupo); });
+    var orden = datos.grupos || [];
+    gs.sort(function (a, b) { return orden.indexOf(a) - orden.indexOf(b) || a.localeCompare(b, "es"); });
+    if (gs.indexOf(grupo) < 0) grupo = "";
+    $("filtro-grupo").hidden = !gs.length;
+    $("filtro-grupo").innerHTML = [""].concat(gs).map(function (g) { return '<button type="button" class="solapa" data-g="' + esc(g) + '" aria-pressed="' + (g === grupo) + '">' + esc(g || "Todos los grupos") + "</button>"; }).join("");
+    $("grupos-lista").innerHTML = (datos.grupos || []).map(function (g) { return '<option value="' + esc(g) + '">'; }).join("");
+  }
+  $("filtro-grupo").addEventListener("click", function (ev) { var b = ev.target.closest("[data-g]"); if (b) { grupo = b.getAttribute("data-g"); pintarGrupos(); pintarElegir(); } });
+  // Debajo de cada nombre, el último pañal o baño de hoy: es lo que más se consulta.
+  function ultimoBano(n) {
+    if (datos.fecha !== ahora("dia")) return "";
+    var r = (datos.registros || []).filter(function (x) { return x.n === n && (x.tipo === "panal" || x.tipo === "bano"); }).pop();
+    return r ? r.que + " " + r.hora + (r.detalle ? " · " + r.detalle.toLowerCase() : "") : "";
+  }
+  function visibles() { return activos().filter(function (c) { return !grupo || c.grupo === grupo; }); }
+  function nombreCorto(c) {
+    var p = primero(c.nombre), otros = activos().filter(function (x) { return x !== c && primero(x.nombre).toLowerCase() === p.toLowerCase(); });
+    return otros.length ? c.nombre : p;
+  }
+  function pintarElegir() {
+    var cs = visibles();
+    $("elegir").innerHTML = cs.map(function (c) {
+      var u = ultimoBano(c.n);
+      return '<label class="nene"><input type="checkbox" value="' + esc(c.n) + '"' + (sel[c.n] ? " checked" : "") + "><span><b>" + esc(nombreCorto(c)) + "</b>" + (u ? "<small>" + esc(u) + "</small>" : "") + "</span></label>";
+    }).join("") || '<p class="chiquito">Todavía no hay chicos cargados: agregalos en «Chicos».</p>';
+    $("todos").hidden = cs.length < 2;
+    resumen();
+  }
+  $("elegir").addEventListener("change", function (ev) { if (ev.target.checked) sel[ev.target.value] = 1; else delete sel[ev.target.value]; resumen(); });
+  $("todos").addEventListener("click", function () {
+    var cs = visibles(), todos = cs.every(function (c) { return sel[c.n]; });
+    cs.forEach(function (c) { if (todos) delete sel[c.n]; else sel[c.n] = 1; });
+    pintarElegir();
+  });
+  function pintarTipos() {
+    $("tipos").innerHTML = (datos.tipos || []).map(function (t) { return '<button type="button" class="tipo t-' + t.k + '" data-t="' + t.k + '" aria-pressed="' + (t.k === tipo) + '">' + esc(t.mail ? "Aviso a la familia" : t.nombre) + "</button>"; }).join("");
+    var t = tipoSel();
+    $("bloque-detalle").hidden = !(t && t.detalles.length);
+    $("detalles").innerHTML = t ? t.detalles.map(function (d) { return '<button type="button" class="solapa" data-d="' + esc(d) + '" aria-pressed="' + (d === detalle) + '">' + esc(d) + "</button>"; }).join("") : "";
+    $("bloque-nota").hidden = !t;
+    $("nota-l").textContent = !t ? "" : t.mail ? "¿Qué le decimos a la familia? (le llega por mail ahora)" : t.conNota ? "¿Qué pasó?" : "Nota (opcional)";
+    resumen();
+  }
+  $("tipos").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-t]"); if (!b) return;
+    var k = b.getAttribute("data-t"); if (k === tipo) return;
+    tipo = k; detalle = ""; pintarTipos();
+    var t = tipoSel(); if (t.conNota) $("nota").focus();
+  });
+  $("detalles").addEventListener("click", function (ev) { var b = ev.target.closest("[data-d]"); if (b) { detalle = b.getAttribute("data-d"); pintarTipos(); } });
+  $("hora").addEventListener("input", function () { horaTocada = true; resumen(); });
+  $("fecha").addEventListener("input", resumen);
+  $("nota").addEventListener("input", resumen);
+
+  function desarmar() { var b = $("guardar"); b.removeAttribute("data-armado"); b.textContent = "Anotar"; }
+  function resumen() {
+    if (!datos) return;
+    var es = elegidos(), t = tipoSel(), nota = $("nota").value.trim();
+    pedido = ""; desarmar(); $("error-anotar").hidden = true;
+    $("todos").textContent = visibles().length && visibles().every(function (c) { return sel[c.n]; }) ? "No elegir a ninguno" : "Elegir a todos";
+    var avisos = [];
+    es.forEach(function (c) {
+      var t2 = [c.fsalud, c.salud].filter(Boolean), q = tipo === "panal" ? c.panal : tipo === "solar" ? c.solar : "Sí", que = tipo === "panal" ? "el cambio de pañal" : "el protector solar";
+      if (q !== "Sí") t2.unshift(q === "No" ? "LA FAMILIA NO AUTORIZÓ " + que + "." : q === "No usa" ? "según la ficha, no usa pañal." : "falta la autorización para " + que + ".");
+      if (t2.length) avisos.push("<span><b>" + esc(nombreCorto(c)) + ":</b> " + esc(t2.join(" · ")) + "</span>");
+    });
+    $("ojo").hidden = !avisos.length; $("ojo").innerHTML = avisos.join("");
+    var falta = !es.length ? "Elegí a quién" : !t ? "Elegí qué pasó" : t.detalles.length && !detalle ? "Elegí una opción" : t.conNota && nota.length < 2 ? "Escribí el texto" : !$("hora").value || !$("fecha").value ? "Poné la hora y el día" : "";
+    var otroDia = $("fecha").value && $("fecha").value !== ahora("dia") ? " del " + $("fecha").value.split("-").reverse().slice(0, 2).join("/") : "";
+    $("que").textContent = falta ? falta + "." : (t.mail ? "Aviso por mail" : t.nombre) + (detalle ? ": " + detalle.toLowerCase() : "") + " · " + (es.length > 4 ? es.length + " chicos" : lista(es.map(nombreCorto))) + " · " + $("hora").value + otroDia;
+    $("guardar").disabled = ocupado || !!falta;
+  }
+
+  $("guardar").addEventListener("click", function () {
+    var es = elegidos(), t = tipoSel(), b = this;
+    if (!es.length || !t || ocupado) return;
+    if (t.mail && !b.hasAttribute("data-armado")) {
+      var con = es.filter(function (c) { return c.mail; }).length;
+      if (!con) { var s = es.length > 1 ? "Ninguno tiene mail cargado" : primero(es[0].nombre) + " no tiene mail cargado"; $("error-anotar").textContent = s + ". El aviso igual queda en su cuaderno."; $("error-anotar").hidden = false; }
+      b.setAttribute("data-armado", "1");
+      b.textContent = con ? "¿Mandar " + (con === 1 ? "el mail" : con + " mails") + "? Tocá de nuevo" : "Anotarlo igual";
+      return;
+    }
+    if (!horaTocada && $("fecha").value === ahora("dia")) $("hora").value = ahora("hora");
+    if (!pedido) pedido = Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + "00";
+    var cuerpo = { accion: "anotar", pedido: pedido, chicos: es.map(function (c) { return c.n; }), tipo: tipo, detalle: detalle, nota: $("nota").value.trim(), fecha: $("fecha").value, hora: $("hora").value, quien: leer(NOMBRE) };
+    ocupado = true; b.disabled = true; b.textContent = t.mail ? "Mandando…" : "Anotando…"; $("error-anotar").hidden = true;
+    llamar(cuerpo).then(function (res) {
+      es.forEach(function (c) { var i = res.ns.indexOf(c.n); if (i >= 0) sumar({ id: res.ids[i], n: c.n, fecha: cuerpo.fecha, hora: cuerpo.hora, tipo: t.k, que: t.nombre, detalle: t.mail ? (res.sinMail.indexOf(c.n) < 0 ? "Mail enviado" : "Sin mail") : cuerpo.detalle, nota: cuerpo.nota, quien: cuerpo.quien }); });
+      var txt = "Anotado ✓ " + t.nombre + " · " + (es.length > 3 ? es.length + " chicos" : lista(es.map(nombreCorto)));
+      if (t.mail) txt = res.sinMail.length ? "Anotado. Sin mail: " + lista(es.filter(function (c) { return res.sinMail.indexOf(c.n) >= 0; }).map(nombreCorto)) : "Aviso enviado ✓ " + (es.length > 3 ? es.length + " familias" : lista(es.map(nombreCorto)));
+      globo(txt, t.mail ? [] : res.ids);
+      sel = {}; tipo = ""; detalle = ""; $("nota").value = ""; ocupado = false; pedido = "";
+      ponerAhora(); pintarElegir(); pintarTipos(); pintarDia();
+    }).catch(function (e) {
+      ocupado = false; b.disabled = false;
+      var m = manejar(e); if (!m) return;
+      // El mismo pedido se reintenta sin anotar dos veces.
+      b.textContent = "Probar de nuevo"; if (t.mail) b.setAttribute("data-armado", "1");
+      $("error-anotar").textContent = m; $("error-anotar").hidden = false;
+    });
+  });
+  function sumar(r) {
+    [datos, delDia].forEach(function (d, i) {
+      if (!d || (i && d === datos) || d.fecha !== r.fecha) return;
+      d.registros.push(r); d.registros.sort(function (a, b) { return a.hora < b.hora ? -1 : a.hora > b.hora ? 1 : 0; });
+    });
+  }
+  function quitar(ids) { [datos, delDia].forEach(function (d) { if (d) d.registros = d.registros.filter(function (r) { return ids.indexOf(r.id) < 0; }); }); }
+  function globo(txt, ids) {
+    clearTimeout(relojGlobo); ultimos = ids || [];
+    $("globo-txt").textContent = txt; $("deshacer").hidden = !ultimos.length; $("globo").hidden = false;
+    relojGlobo = setTimeout(function () { $("globo").hidden = true; }, 8000);
+  }
+  $("deshacer").addEventListener("click", function () {
+    var ids = ultimos; ultimos = []; $("deshacer").hidden = true; $("globo-txt").textContent = "Borrando…"; clearTimeout(relojGlobo);
+    llamar({ accion: "borrar", ids: ids }).then(function () { quitar(ids); pintarElegir(); pintarDia(); globo("Borrado."); })
+      .catch(function (e) { var m = manejar(e); if (m) globo("No se pudo borrar. Probá desde «Lo anotado»."); });
+  });
+
+  /* ---------- lo anotado ---------- */
+  function pintarDia() {
+    var d = delDia, regs = d.registros || [];
+    var cs = (d.chicos || []).filter(function (c) { return regs.some(function (r) { return r.n === c.n; }); });
+    $("lista-dia").innerHTML = cs.map(function (c) {
+      return '<section class="cuadro"><h3>' + esc(c.nombre) + "</h3>" + regs.filter(function (r) { return r.n === c.n; }).map(function (r) {
+        return '<div class="reg"><span class="h">' + esc(r.hora || "—") + "</span><div><b>" + esc(r.que) + "</b>" + (r.detalle ? " · " + esc(r.detalle) : "") + (r.nota ? '<div class="nota">' + esc(r.nota) + "</div>" : "") + (r.quien ? '<div class="quien">Anotó ' + esc(r.quien) + "</div>" : "") + "</div>" +
+          (r.id ? '<button type="button" data-borrar="' + esc(r.id) + '">Borrar</button>' : "") + "</div>";
+      }).join("") + "</section>";
+    }).join("") || '<p class="bajada">No hay nada anotado ese día.</p>';
+  }
+  $("ver-fecha").addEventListener("change", function () {
+    var f = this.value; if (!f) return;
+    $("lista-dia").innerHTML = '<p class="bajada">Buscando…</p>';
+    llamar({ accion: "dia", fecha: f }).then(function (res) { if ($("ver-fecha").value !== f) return; delDia = res; if (f === ahora("dia")) datos = res; pintarDia(); })
+      .catch(function (e) { var m = manejar(e); if (m) $("lista-dia").innerHTML = '<p class="error">' + esc(m) + "</p>"; });
+  });
+  $("lista-dia").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-borrar]"); if (!b) return;
+    if (!b.classList.contains("armado")) { b.classList.add("armado"); b.textContent = "¿Seguro?"; return; }
+    var id = b.getAttribute("data-borrar"); b.disabled = true; b.textContent = "Borrando…";
+    llamar({ accion: "borrar", ids: [id] }).then(function () { quitar([id]); pintarDia(); pintarElegir(); })
+      .catch(function (e) { var m = manejar(e); if (m) { b.disabled = false; b.classList.remove("armado"); b.textContent = "Borrar"; globo(m); } });
+  });
+
+  /* ---------- chicos y links ---------- */
+  function numeroWa(t) {
+    var d = String(t || "").replace(/\D/g, "");
+    if (/^549\d{10}$/.test(d)) return d;
+    d = d.replace(/^54/, "").replace(/^0/, "");
+    return /^\d{10}$/.test(d) ? "549" + d : "";
+  }
+  function textoLink(c) { return "¡Hola! Este es el cuaderno de " + primero(c.nombre) + " en la colonia El Candor. Ahí van a ver cada día los cambios, el baño, la comida, las novedades y las fotos de su grupo." + (c.lista && !c.faltan.length ? "" : " Antes de empezar, completen la ficha:") + "\n\n" + c.link + "\n\nEs solo para la familia: por favor, no lo compartan."; }
+  function estadoFicha(c) { return c.cambios && c.lista ? '<span class="ojo-t">Ficha para revisar</span>' : !c.faltan.length && c.lista ? '<span class="ok-t">Ficha completa ✓</span>' : c.lista ? '<span class="ojo-t">Falta: ' + esc(lista(c.faltan)) + "</span>" : '<span class="ojo-t">La familia todavía no completó la ficha</span>'; }
+  function pintarFichas() {
+    var cs = datos.chicos || [], act = cs.filter(function (c) { return c.activo; }), ok = act.filter(function (c) { return c.lista && !c.faltan.length; }).length;
+    $("cuenta-fichas").textContent = act.length ? ok + " de " + act.length + " fichas completas." : "";
+    $("fichas").innerHTML = cs.map(function (c) {
+      return '<section class="cuadro' + (c.activo ? "" : " baja") + '" data-n="' + esc(c.n) + '"><h3>' + esc(c.nombre) + "</h3>" +
+        '<p class="chiquito">' + (c.activo ? "" : "No viene: su link no funciona. ") + esc([c.edad !== "" ? c.edad + (c.edad === 1 ? " año" : " años") : "", c.grupo].filter(Boolean).join(" · ")) + "</p><p class=\"chiquito\">" + estadoFicha(c) + (c.mail ? "" : '<br><span class="falta">Falta el mail</span>') + "</p>" +
+        '<div class="acc"><button type="button" data-perfil>Ver perfil</button>' + (c.activo ? '<a href="https://wa.me/' + numeroWa(c.telefono) + "?text=" + encodeURIComponent(textoLink(c)) + '" target="_blank" rel="noopener">WhatsApp</a><button type="button" data-copiar>Copiar el link</button>' : "") + "</div></section>";
+    }).join("") || '<p class="bajada">Todavía no hay chicos. Traé a los inscriptos por la web o agregalos uno por uno.</p>';
+  }
+  function deN(n) { return (datos.chicos || []).filter(function (c) { return c.n === n; })[0]; }
+  $("fichas").addEventListener("click", function (ev) {
+    var s = ev.target.closest("[data-n]"), b = ev.target.closest("button"); if (!s || !b) return;
+    var c = deN(s.getAttribute("data-n")); if (!c) return;
+    if (b.hasAttribute("data-perfil")) { abrirPerfil(c.n); return; }
+    copiarLink(c, b);
+  });
+  /* ---------- perfil de un chico ---------- */
+  var perfil = null;
+  function si(v, t, ok) { return v ? '<span class="etq ' + ok + '">' + esc(t) + "</span>" : ""; }
+  function dato(k, v, falta) { return v || falta ? '<div class="dato"><span class="k">' + esc(k) + '</span><span class="v">' + (v ? esc(v) : '<span class="falta">Falta</span>') + "</span></div>" : ""; }
+  function fechaCorta(iso) { return iso ? iso.split("-").reverse().join("/") : ""; }
+  function vista(v) {
+    $("globo").hidden = true;
+    ["anotar", "dia", "chicos", "mails", "perfil"].forEach(function (x) { $("v-" + x).hidden = x !== v; });
+    ["anotar", "dia", "chicos", "mails"].forEach(function (x) { $("tab-" + x).setAttribute("aria-selected", x === v || x === "chicos" && v === "perfil" ? "true" : "false"); });
+  }
+  function abrirPerfil(n) {
+    vista("perfil"); perfil = null; $("perfil").innerHTML = '<p class="bajada">Abriendo…</p>'; window.scrollTo(0, 0);
+    llamar({ accion: "perfil", n: n }).then(function (res) { perfil = res; pintarPerfil(); })
+      .catch(function (e) { var m = manejar(e); if (m) $("perfil").innerHTML = '<p class="error">' + esc(m) + "</p>"; });
+  }
+  $("volver").addEventListener("click", function () { vista("chicos"); });
+  function autEtiqueta(v) { return !v ? '<span class="etq falta">Sin responder</span>' : v === "Sí" ? '<span class="etq si">Autorizado</span>' : v === "No usa" ? '<span class="etq">No usa pañal</span>' : '<span class="etq no">NO autorizado</span>'; }
+  function pintarPerfil() {
+    var p = perfil, c = p.chico, d = p.datos, wa = numeroWa(c.telefono);
+    var adultos = p.adultos.slice().sort(function (a, b) { return (b.retira ? 1 : 0) - (a.retira ? 1 : 0); });
+    $("perfil").innerHTML =
+      '<div class="perfil-cabeza">' + (p.foto ? '<img class="cara" src="' + esc(p.foto) + '" alt="Foto de ' + esc(c.nombre) + '">' : '<span class="cara" aria-hidden="true">' + esc(c.nombre.charAt(0)) + "</span>") +
+      "<div><h2>" + esc(c.nombre) + '</h2><p class="bajada" style="margin-top:4px">' + esc([c.edad !== "" ? c.edad + (c.edad === 1 ? " año" : " años") : "", c.grupo].filter(Boolean).join(" · ")) + (c.activo ? "" : ' <span class="falta">· No viene</span>') + "</p></div></div>" +
+      '<div class="acc" style="margin-top:16px"><button type="button" data-p="editar">Editar</button>' + (c.activo ? '<a href="https://wa.me/' + wa + "?text=" + encodeURIComponent(textoLink(c)) + '" target="_blank" rel="noopener">Mandar el link por WhatsApp</a><button type="button" data-p="copiar">Copiar el link</button><a href="' + esc(c.link) + '" target="_blank" rel="noopener">Abrir su cuaderno</a>' : "") + "</div>" +
+      (c.cambios ? '<div class="aviso-cambio"><b>' + (/ficha nueva/.test(c.cambios) ? "La familia completó la ficha" : "La familia cambió la ficha") + '</b><span>' + esc(c.cambios) + '</span><span>Confirmalo con la familia por teléfono, sobre todo si cambió quién lo retira.</span><button type="button" class="boton chico" data-p="revisada">Ya lo confirmé</button></div>' : "") +
+      (c.faltan.length ? '<p class="ojo" style="margin-top:18px"><span><b>Falta:</b> ' + esc(lista(c.faltan)) + ".</span></p>" : "") +
+      '<div class="dos">' +
+      '<section class="cuadro"><h3>Quién lo retira</h3>' + (adultos.map(function (a) {
+        return '<div class="persona"><b>' + esc(a.nombre) + "</b><span>" + esc([a.vinculo, a.dni ? "DNI " + a.dni : ""].filter(Boolean).join(" · ")) + '</span><span class="etqs">' + (a.retira ? '<span class="etq si">Puede retirarlo</span>' : '<span class="etq no">No lo retira</span>') + si(a.emergencia, "Emergencias", "falta") + "</span>" +
+          (a.telefono ? '<span class="acc"><a href="tel:' + esc(a.telefono.replace(/[^\d+]/g, "")) + '">Llamar al ' + esc(a.telefono) + "</a></span>" : "") + "</div>";
+      }).join("") || '<p class="falta">Todavía no hay adultos cargados.</p>') + "</section>" +
+      '<section class="cuadro"><h3>Autorizaciones</h3>' + [["Cambio de pañal", d.panal], ["Protector solar", d.solar], ["Fotos", d.fotos]].map(function (a) { return '<div class="dato"><span class="k">' + a[0] + '</span><span class="v">' + autEtiqueta(a[1]) + "</span></div>"; }).join("") +
+      (p.historial.length ? '<details style="margin-top:10px"><summary class="chiquito">Quién autorizó y cuándo</summary>' + p.historial.slice().reverse().map(function (h) { return '<p class="quien">' + esc(h.cuando + " · " + h.que + ": " + h.r + " · " + h.quien) + "</p>"; }).join("") + "</details>" : "") + "</section>" +
+      '<section class="cuadro"><h3>Salud</h3>' + dato("Según la familia", d.salud || (c.lista ? "Nada para avisar" : ""), true) + dato("Notas del equipo", c.salud) + dato("Obra social", d.obra, true) + dato("N° de afiliado", d.afiliado) + "</section>" +
+      '<section class="cuadro"><h3>Datos</h3>' + dato("Nacimiento", fechaCorta(d.nacimiento), true) + dato("DNI", d.dni, true) + dato("Domicilio", d.domicilio, true) + dato("Mail", c.mail, true) + dato("WhatsApp", c.telefono, true) + dato("Completó", p.quien ? p.quien + ", " + p.actualizada : "") + "</section>" +
+      '<section class="cuadro"><h3>Documentos</h3>' + Object.keys(p.docs).map(function (k) { var x = p.docs[k], enPdf = k === "dorso" && !x.url && /#pdf$/.test(p.docs.frente.url); return '<div class="dato"><span class="k">' + esc(x.titulo) + '</span><span class="v">' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">Ver en Drive</a>' : enPdf ? "En el PDF del frente" : k === "apto" ? "No lo subieron" : '<span class="falta">Falta</span>') + "</span></div>"; }).join("") +
+      '<p class="chiquito" style="margin-top:8px">Se abren solo con la cuenta de Google de El Candor.' + (p.carpeta ? ' <a href="' + esc(p.carpeta) + '" target="_blank" rel="noopener">Ver la carpeta</a>' : "") + "</p></section></div>";
+  }
+  $("perfil").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-p]"); if (!b || !perfil) return;
+    var k = b.getAttribute("data-p");
+    if (k === "editar") abrirFicha(perfil.chico, perfil.datos);
+    if (k === "copiar") copiarLink(perfil.chico, b);
+    if (k === "revisada") {
+      b.disabled = true; b.textContent = "Guardando…";
+      llamar({ accion: "revisada", n: perfil.chico.n, quien: leer(NOMBRE) }).then(function (res) { refrescarChicos(res); perfil.chico.cambios = ""; pintarPerfil(); })
+        .catch(function (e) { var m = manejar(e); if (m) { b.disabled = false; b.textContent = "Ya lo confirmé"; globo(m); } });
+    }
+  });
+  function copiarLink(c, b) {
+    function listo() { b.textContent = "¡Copiado!"; setTimeout(function () { b.textContent = "Copiar el link"; }, 2200); }
+    try { navigator.clipboard.writeText(c.link).then(listo, function () { prompt("Copiá el link:", c.link); }); } catch (e) { prompt("Copiá el link:", c.link); }
+  }
+
+  /* ---------- borradores de mail ---------- */
+  var borr = null;
+  function cargarMails() {
+    $("mails").innerHTML = '<p class="bajada">Armando los borradores…</p>'; $("mandar-todos").disabled = true;
+    llamar({ accion: "borradores" }).then(function (res) { var escrito = borr && $("texto-mail").value; borr = res; $("texto-mail").value = escrito || res.texto; pintarMails(); })
+      .catch(function (e) { var m = manejar(e); if (m) $("mails").innerHTML = '<p class="error">' + esc(m) + "</p>"; });
+  }
+  function sinMandar() { return borr.familias.filter(function (f) { return f.para && !f.enviado; }); }
+  function pintarMails() {
+    var t = $("texto-mail").value, q = sinMandar(), b = $("mandar-todos");
+    b.removeAttribute("data-armado"); b.disabled = !q.length; b.textContent = q.length ? "Mandar a las " + (q.length === 1 ? "familia que falta" : q.length + " familias que faltan") : "Ya se mandaron todos";
+    if (q.length === 1) b.textContent = "Mandar a la familia que falta";
+    $("mails").innerHTML = borr.familias.map(function (f, i) {
+      return '<section class="cuadro mail" data-i="' + i + '"><h3>' + esc(f.chicos) + '</h3><p class="chiquito">' + (f.para ? "Para: " + esc(f.para) : '<span class="falta">Falta el mail: cargalo en su perfil</span>') + "<br>Asunto: " + esc(f.asunto) + "</p>" +
+        (f.enviado ? '<p class="ok-t">Enviado el ' + esc(f.enviado) + "</p>" : "") +
+        "<details><summary>Ver el borrador</summary><div class=\"cuerpo\">" + esc(t.replace(/\{nombre\}/g, f.chicos)) + "\n\n[ Ver el cuaderno de " + esc(f.chicos.replace(/^.* y /, "").replace(/^.*, /, "")) + " ]</div></details>" +
+        (f.para ? '<div class="acc"><button type="button" data-mandar>' + (f.enviado ? "Mandar de nuevo" : "Mandar") + "</button></div>" : "") + "</section>";
+    }).join("") || '<p class="bajada">Todavía no hay chicos en la lista.</p>';
+  }
+  $("texto-mail").addEventListener("change", function () { if (borr) pintarMails(); });
+  function mandar(fams, b) {
+    var antes = b.textContent, ns = []; fams.forEach(function (f) { ns = ns.concat(f.ns); });
+    b.disabled = true; b.textContent = "Mandando…"; $("msg-mails").textContent = "";
+    llamar({ accion: "mandar-links", ns: ns, texto: $("texto-mail").value.trim() }).then(function (res) {
+      borr = res; pintarMails();
+      $("msg-mails").textContent = (res.enviados === 1 ? "Salió 1 mail." : "Salieron " + res.enviados + " mails.") + (res.mal.length ? " No se pudo con: " + lista(res.mal) + "." : "");
+    }).catch(function (e) { var m = manejar(e); if (m) { b.disabled = false; b.textContent = antes; $("msg-mails").textContent = m; } });
+  }
+  $("mandar-todos").addEventListener("click", function () {
+    var q = sinMandar(); if (!q.length) return;
+    if (!this.hasAttribute("data-armado")) { this.setAttribute("data-armado", "1"); this.textContent = "¿Mandar " + (q.length === 1 ? "1 mail" : q.length + " mails") + "? Tocá de nuevo"; return; }
+    mandar(q, this);
+  });
+  $("mails").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-mandar]"); if (!b) return;
+    if (!b.classList.contains("armado")) { b.classList.add("armado"); b.textContent = "¿Seguro? Tocá de nuevo"; return; }
+    mandar([borr.familias[+b.closest("[data-i]").getAttribute("data-i")]], b);
+  });
+
+  function abrirFicha(c, d) {
+    d = d || {};
+    $("f-nacimiento").value = d.nacimiento || ""; $("f-nacimiento").max = ahora("dia"); $("f-dni").value = d.dni || ""; $("f-obra").value = d.obra || ""; $("f-afiliado").value = d.afiliado || "";
+    editando = c ? c.n : "";
+    $("ficha-t").textContent = c ? "Editar a " + primero(c.nombre) : "Agregar un chico";
+    $("f-nombre").value = c ? c.nombre : ""; $("f-grupo").value = c ? c.grupo : grupo; $("f-mail").value = c ? c.mail : ""; $("f-telefono").value = c ? c.telefono : ""; $("f-salud").value = c ? c.salud : "";
+    $("f-activo").checked = c ? c.activo : true; $("f-activo-l").hidden = !c; $("f-link").hidden = !c; $("f-link").textContent = "Cambiar el link"; $("f-link").classList.remove("armado");
+    $("f-error").hidden = true;
+    if ($("ficha").showModal) $("ficha").showModal(); else $("ficha").setAttribute("open", "");
+  }
+  function cerrarFicha() { if ($("ficha").close) $("ficha").close(); else $("ficha").removeAttribute("open"); }
+  $("nuevo").addEventListener("click", function () { abrirFicha(null); });
+  $("f-cerrar").addEventListener("click", cerrarFicha);
+  function refrescarChicos(res) { datos.chicos = res.chicos; if (delDia !== datos) delDia.chicos = res.chicos; pintarGrupos(); pintarElegir(); pintarFichas(); pintarDia(); }
+  $("form-ficha").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var b = $("f-guardar"); b.disabled = true; b.textContent = "Guardando…"; $("f-error").hidden = true;
+    llamar({ accion: "chico", n: editando, nombre: $("f-nombre").value.trim(), grupo: $("f-grupo").value.trim(), mail: $("f-mail").value.trim(), telefono: $("f-telefono").value.trim(), salud: $("f-salud").value.trim(), nacimiento: $("f-nacimiento").value, dni: $("f-dni").value.trim(), obra: $("f-obra").value.trim(), afiliado: $("f-afiliado").value.trim(), activo: $("f-activo").checked })
+      .then(function (res) { refrescarChicos(res); cerrarFicha(); $("msg-chicos").textContent = "Guardado."; if (editando) abrirPerfil(editando); })
+      .catch(function (e) { var m = manejar(e); if (!m) { cerrarFicha(); return; } $("f-error").textContent = m; $("f-error").hidden = false; })
+      .then(function () { b.disabled = false; b.textContent = "Guardar"; });
+  });
+  $("f-link").addEventListener("click", function () {
+    var b = this;
+    if (!b.classList.contains("armado")) { b.classList.add("armado"); b.textContent = "El link anterior deja de andar. Tocá de nuevo"; return; }
+    b.disabled = true;
+    llamar({ accion: "link", n: editando }).then(function (res) { refrescarChicos(res); cerrarFicha(); $("msg-chicos").textContent = "Link cambiado: mandale el nuevo a la familia."; abrirPerfil(editando); globo("Link cambiado: mandale el nuevo a la familia."); })
+      .catch(function (e) { var m = manejar(e); if (m) { $("f-error").textContent = m; $("f-error").hidden = false; } else cerrarFicha(); })
+      .then(function () { b.disabled = false; });
+  });
+  $("traer").addEventListener("click", function () {
+    var b = this; b.disabled = true; $("msg-chicos").textContent = "Buscando…";
+    llamar({ accion: "traer" }).then(function (res) { refrescarChicos(res); $("msg-chicos").textContent = res.nuevos ? "Se " + (res.nuevos === 1 ? "sumó 1 chico" : "sumaron " + res.nuevos + " chicos") + "." : "No hay inscriptos nuevos por la web."; })
+      .catch(function (e) { $("msg-chicos").textContent = manejar(e); }).then(function () { b.disabled = false; });
+  });
+
+  /* ---------- al volver a la página: lo que anotaron desde otros celulares ---------- */
+  var ultimaVez = Date.now();
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden || !clave || !datos || ocupado || Date.now() - ultimaVez < 60000) return;
+    ultimaVez = Date.now();
+    if (!horaTocada && !tipo) ponerAhora();
+    llamar({ accion: "dia" }).then(function (res) { var mismo = delDia === datos || delDia.fecha === res.fecha; datos = res; if (mismo) { delDia = res; pintarDia(); } pintarGrupos(); if (!tipo) pintarElegir(); pintarFichas(); }).catch(function () {});
+  });
+
+  $("quien").value = leer(NOMBRE);
+  var previa = leer(GUARDADA);
+  if (previa) entrar(previa, true);
+  else if (!API_URL) error("El cuaderno todavía no está conectado.");
+})();
+</script>

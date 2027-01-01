@@ -215,9 +215,21 @@ p { margin: 0; }
   .espacio .foto.ancha { grid-column: 1 / -1; }
   .espacio .foto.ancha img { aspect-ratio: 4 / 3; object-position: 50% 74%; }
 }
-.medida .horas { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 10px; font-size: 19px; }
-.medida .horas label { display: flex; gap: 8px; align-items: center; }
-input[type="time"] { font: inherit; font-size: 20px; color: var(--ink); background: var(--paper); border: 2.5px solid var(--ink); border-radius: var(--borde-chico); padding: 6px 10px; }
+/* a medida: qué jornada hace cada día */
+.dias { display: grid; gap: 8px; margin-top: 6px; }
+.dia { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 10px; align-items: center; }
+.dia-n { font-family: var(--display); font-size: 22px; }
+.dia-n .corto { display: none; }
+.dia .opciones { gap: 6px; }
+.dia .opcion span { font-size: 19px; padding: 4px 11px 6px; }
+.medida .cuota-medida { margin-top: 4px; font-family: var(--display); font-size: 22px; color: var(--verde); }
+@media (max-width: 520px) {
+  .dia { grid-template-columns: 42px minmax(0, 1fr); gap: 4px 8px; }
+  .dia .opciones { gap: 5px; }
+  .dia .opcion span { font-size: 18px; padding: 4px 7px 6px; }
+  .dia-n .largo { display: none; }
+  .dia-n .corto { display: inline; }
+}
 dialog.visor { border: 0; padding: 0; background: transparent; width: min(900px, calc(100vw - 20px)); max-height: calc(100vh - 20px); overflow: visible; }
 dialog.visor::backdrop { background: rgba(20, 24, 22, 0.85); }
 .visor-hoja { background: var(--polaroid); padding: 10px 10px 12px; display: grid; gap: 10px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); }
@@ -271,6 +283,22 @@ dialog.visor::backdrop { background: rgba(20, 24, 22, 0.85); }
 .etiqueta .monto { font-family: var(--display); font-size: clamp(50px, 5.6vw, 68px); line-height: 1; margin-top: 8px; font-variant-numeric: tabular-nums; }
 .etiqueta .por { font-size: 21px; }
 .etiqueta .nota-precio { margin-top: 10px; font-size: 19px; color: var(--ink-soft); }
+.etiqueta .por-dia { font-size: 19px; line-height: 1.15; margin-top: 8px; }
+.etiqueta .por-dia:first-of-type { margin-top: 14px; }
+.etiqueta .por-dia b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(32px, 3.4vw, 40px); font-variant-numeric: tabular-nums; }
+.etiqueta .ir-cotizar { margin-top: 14px; }
+.etiqueta .ir-cotizar .boton { font-size: 21px; padding: 6px 18px 8px; }
+.cotizador { margin-top: clamp(30px, 4vw, 44px); display: grid; gap: 18px; scroll-margin-top: 16px; }
+.cotizador > h3 { font-size: clamp(34px, 4.4vw, 46px); }
+.cotizador .cot-intro { max-width: 62ch; }
+.cot-opciones { display: flex; flex-wrap: wrap; gap: 16px 40px; }
+.cotizador .resumen p { font-size: 20px; }
+.cotizador .resumen .cot-dias { margin-bottom: 10px; }
+.cotizador .acciones { margin-top: 0; }
+.q-mail { display: grid; gap: 14px; }
+.q-mail .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.q-ok { font-size: 21px; padding: 12px 16px; border: 2.5px solid var(--verde); border-radius: var(--borde-chico); background: var(--verde-suave); }
+@media (max-width: 860px) { .q-mail .grilla { grid-template-columns: minmax(0, 1fr); } }
 .condiciones { list-style: none; margin: clamp(24px, 3vw, 34px) 0 0; padding: 0; display: grid; gap: 8px; font-size: 21px; }
 .condiciones b { font-family: var(--display); font-weight: 400; font-size: 24px; color: var(--rojo); }
 .filas { display: grid; gap: 6px; font-variant-numeric: tabular-nums; }
@@ -666,9 +694,12 @@ input:focus-visible, textarea:focus-visible { outline: 3px dashed var(--azul); o
         </article>
         <article class="etiqueta verde">
           <h3>A tu medida</h3>
-          <p class="horario">los días y horarios que necesites</p>
-          <p class="monto chico">Te lo cotizamos</p>
-          <p class="por">elegilo en la inscripción</p>
+          <p class="horario">elegís los días y la jornada</p>
+          <p class="por-dia"><b>$120.000</b> cada día completo</p>
+          <p class="por-dia"><b>$80.000</b> cada día simple</p>
+          <p class="por">por mes</p>
+          <p class="promo-precio solo-promo">$102.000 y $68.000 con la promo</p>
+          <p class="ir-cotizar"><a class="boton" href="#cotizar">Cotizalo</a></p>
         </article>
       </div>
       <ul class="condiciones">
@@ -676,6 +707,46 @@ input:focus-visible, textarea:focus-visible { outline: 3px dashed var(--azul); o
         <li><b>Incluye:</b> snack de desayuno y/o merienda, y todos los materiales para las actividades.</li>
         <li><b>Reserva:</b> para guardar el lugar abonás el 30% de la cuota de cada mes que elegís.</li>
       </ul>
+
+      <div class="hoja cotizador" id="cotizar">
+        <h3>Cotizá a tu medida</h3>
+        <p class="cot-intro">Elegí qué días viene y en qué jornada. Cada día por semana vale la quinta parte de su jornada: el día completo (de 8 a 17 h) suma $120.000 por mes y el simple (de 8 a 12 h), $80.000.</p>
+        <div class="dias" id="q-dias"></div>
+        <div class="cot-opciones">
+          <div class="campo"><span id="q-meses-l">¿Qué meses?</span>
+            <div class="opciones" role="group" aria-labelledby="q-meses-l">
+              <label class="opcion"><input type="checkbox" id="q-enero" checked><span>Enero</span></label>
+              <label class="opcion"><input type="checkbox" id="q-febrero"><span>Febrero</span></label>
+            </div>
+          </div>
+          <div class="campo"><span id="q-chicos-l">¿Cuántos chicos?</span>
+            <div class="opciones" role="radiogroup" aria-labelledby="q-chicos-l">
+              <label class="opcion"><input type="radio" name="q-chicos" id="q-chicos-1" value="1" checked><span>1</span></label>
+              <label class="opcion"><input type="radio" name="q-chicos" id="q-chicos-2" value="2"><span>2</span></label>
+              <label class="opcion"><input type="radio" name="q-chicos" id="q-chicos-3" value="3"><span>3</span></label>
+              <label class="opcion"><input type="radio" name="q-chicos" id="q-chicos-4" value="4"><span>4</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="resumen" id="q-resumen" aria-live="polite"></div>
+        <div class="acciones">
+          <button type="button" class="boton amarillo" id="q-inscribir">Inscribirme con estos días</button>
+          <button type="button" class="boton" id="q-mail-abrir" aria-expanded="false" aria-controls="q-mail">Recibir la cotización por mail</button>
+        </div>
+        <form class="q-mail" id="q-mail" hidden novalidate>
+          <div class="grilla">
+            <label class="campo"><span>Tu nombre</span><input type="text" id="q-nombre" autocomplete="name" maxlength="60"></label>
+            <label class="campo"><span>Email</span><input type="email" id="q-email" autocomplete="email" maxlength="100"></label>
+            <label class="campo"><span>Teléfono <small>(opcional)</small></span><input type="tel" id="q-telefono" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="11 1234-5678"></label>
+          </div>
+          <div class="trampa" aria-hidden="true"><label>No completar <input type="text" id="q-web" tabindex="-1" autocomplete="off"></label></div>
+          <div class="enviar">
+            <button type="submit" class="boton amarillo" id="q-enviar">Mandármela</button>
+            <p class="error" id="q-error" role="alert" hidden></p>
+          </div>
+          <p class="q-ok" id="q-ok" role="status" hidden></p>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -796,7 +867,8 @@ input:focus-visible, textarea:focus-visible { outline: 3px dashed var(--azul); o
   var API_URL = AJ.api || "";
   var WHATSAPP = String(AJ.whatsapp || "").replace(/\D/g, "");
   var EMAIL = AJ.email || "";
-  var PRECIO = { jc: 600000, mj: 400000 };   // jc: jornada completa (8 a 17 h) · mj: jornada simple (8 a 12 h) · pe: a medida, se cotiza
+  var PRECIO = { jc: 600000, mj: 400000 };   // jc: jornada completa (8 a 17 h) · mj: jornada simple (8 a 12 h)
+  // pe: a medida. Cada día por semana vale la quinta parte de su jornada (lo mismo calcula el Apps Script).
   var RESERVA = 0.30;      // 30% de la cuota de cada mes elegido (con la promo, si corresponde)
   var DESC_PROMO = 0.15;   // precio promocional para las inscripciones hasta el 5/12 inclusive
   var LIMITE_PROMO = "2026-12-06";
@@ -806,7 +878,8 @@ input:focus-visible, textarea:focus-visible { outline: 3px dashed var(--azul); o
   try { var mApi = /[?&]api=([^&]+)/.exec(location.search); if (mApi) API_URL = decodeURIComponent(mApi[1]); } catch (e) {}
 
   var MOD = { "": "No va", jc: "Jornada completa (8 a 17 h)", mj: "Jornada simple (8 a 12 h)", pe: "A medida" };
-  var DIAS = [["lun", "Lun"], ["mar", "Mar"], ["mie", "Mié"], ["jue", "Jue"], ["vie", "Vie"]];
+  var DIAS = [["lun", "Lun", "Lunes"], ["mar", "Mar", "Martes"], ["mie", "Mié", "Miércoles"], ["jue", "Jue", "Jueves"], ["vie", "Vie", "Viernes"]];
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   function $(id) { return document.getElementById(id); }
   function plata(n) { return "$" + Math.round(n || 0).toLocaleString("es-AR"); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -818,23 +891,59 @@ input:focus-visible, textarea:focus-visible { outline: 3px dashed var(--azul); o
   if (!promoVigente) document.querySelectorAll(".solo-promo").forEach(function (el) { el.hidden = true; });
   function marcado(nombre) { var r = document.querySelector('input[name="' + nombre + '"]:checked'); return r ? r.value : ""; }
 
-  // La misma cuenta que hace el Apps Script al recibir la inscripción. Lo «a medida» no suma: se cotiza aparte.
+  /* ---------- A medida: qué jornada hace cada día ({ mar: "mj", jue: "jc" }) ---------- */
+  function cuotaMedida(j) {
+    return DIAS.reduce(function (s, d) { return s + (j[d[0]] ? Math.round(PRECIO[j[d[0]]] / 5) : 0); }, 0);
+  }
+  function listaDias(ds) { return ds.length > 1 ? ds.slice(0, -1).join(", ") + " y " + ds[ds.length - 1] : ds.join(""); }
+  // «mar y jue simple (8 a 12 h)» · «lun completa (8 a 17 h); mié y vie simple (8 a 12 h)», igual que el Apps Script.
+  function textoJornadas(j) {
+    var grupos = [["jc", "completa (8 a 17 h)"], ["mj", "simple (8 a 12 h)"]].map(function (t) {
+      var ds = DIAS.filter(function (d) { return j[d[0]] === t[0]; });
+      return { primero: ds.length ? DIAS.indexOf(ds[0]) : 9, texto: ds.length ? listaDias(ds.map(function (d) { return d[1].toLowerCase(); })) + " " + t[1] : "" };
+    }).filter(function (g) { return g.texto; }).sort(function (a, b) { return a.primero - b.primero; });
+    return grupos.map(function (g) { return g.texto; }).join("; ") || "días a definir";
+  }
+  function textoMedida(c) { return textoJornadas((c.medida || {}).jornadas || {}); }
+  // Si eligió los cinco días con la misma jornada, es la jornada completa o la simple de siempre.
+  function jornadaEntera(j) {
+    var v = DIAS.map(function (d) { return j[d[0]] || ""; });
+    return v.every(function (x) { return x && x === v[0]; }) ? v[0] : "";
+  }
+  function filasDias(p) {
+    return DIAS.map(function (d) {
+      var n = p + "j-" + d[0];
+      return '<div class="dia"><span class="dia-n" id="' + n + '-l"><span class="largo">' + d[2] + '</span><span class="corto">' + d[1] + '</span></span>' +
+        '<div class="opciones" role="radiogroup" aria-labelledby="' + n + '-l">' +
+        '<label class="opcion"><input type="radio" name="' + n + '" id="' + n + '-no" value="" checked><span>No va</span></label>' +
+        '<label class="opcion"><input type="radio" name="' + n + '" id="' + n + '-mj" value="mj"><span>Simple</span></label>' +
+        '<label class="opcion"><input type="radio" name="' + n + '" id="' + n + '-jc" value="jc"><span>Completa</span></label>' +
+        '</div></div>';
+    }).join("");
+  }
+  function leerJornadas(p) {
+    var j = {};
+    DIAS.forEach(function (d) { var v = marcado(p + "j-" + d[0]); if (v) j[d[0]] = v; });
+    return j;
+  }
+  function ponerJornadas(p, j) {
+    DIAS.forEach(function (d) { var r = $(p + "j-" + d[0] + "-" + (j[d[0]] || "no")); if (r) r.checked = true; });
+  }
+
+  // La misma cuenta que hace el Apps Script al recibir la inscripción.
   function cotizar(chicos, pago) {
     var total = 0, descuento = 0, aCotizar = false;
     var filas = chicos.map(function (c) {
-      var cuota = (PRECIO[c.enero] || 0) + (PRECIO[c.febrero] || 0);
       var medida = c.enero === "pe" || c.febrero === "pe";
+      var cuotaPe = medida ? cuotaMedida((c.medida || {}).jornadas || {}) : 0;
+      function mes(m) { return m === "pe" ? cuotaPe : (PRECIO[m] || 0); }
+      var cuota = mes(c.enero) + mes(c.febrero);
       var desc = promoVigente ? Math.round(cuota * DESC_PROMO) : 0;
-      total += cuota; descuento += desc; if (medida) aCotizar = true;
-      return { cuota: cuota, descuento: desc, aMedida: medida };
+      total += cuota; descuento += desc; if (medida && !cuotaPe) aCotizar = true;
+      return { cuota: cuota, descuento: desc, aMedida: medida, cuotaMedida: cuotaPe };
     });
     var aPagar = total - descuento;
     return { filas: filas, total: total, descuento: descuento, aPagar: aPagar, reserva: Math.round(aPagar * RESERVA), aCotizar: aCotizar, promo: promoVigente };
-  }
-  function textoMedida(c) {
-    var p = c.medida || {};
-    var dias = DIAS.filter(function (d) { return (p.dias || []).indexOf(d[0]) >= 0; }).map(function (d) { return d[1].toLowerCase(); });
-    return (dias.length ? dias.join(", ") : "días a definir") + (p.desde && p.hasta ? " de " + p.desde + " a " + p.hasta + " h" : "");
   }
 
   /* ---------- Videos del espacio: sin movimiento automático si la persona lo pidió ---------- */
@@ -890,11 +999,8 @@ input:focus-visible, textarea:focus-visible { outline: 3px dashed var(--azul); o
   }
   function bloqueMedida(k) {
     var p = "c" + k + "-";
-    return '<div class="campo ancho medida" id="' + p + 'medida" hidden><span id="' + p + 'dias-l">A medida: ¿qué días y en qué horario? <small>(te lo cotizamos)</small></span>' +
-      '<div class="opciones" role="group" aria-labelledby="' + p + 'dias-l">' +
-      DIAS.map(function (d) { return '<label class="opcion"><input type="checkbox" id="' + p + 'dia-' + d[0] + '" value="' + d[0] + '"><span>' + d[1] + '</span></label>'; }).join("") +
-      '</div><div class="horas"><label>Desde <input type="time" id="' + p + 'desde" value="08:00" min="08:00" max="17:00" step="1800"></label>' +
-      '<label>Hasta <input type="time" id="' + p + 'hasta" value="12:00" min="08:00" max="17:00" step="1800"></label></div></div>';
+    return '<div class="campo ancho medida" id="' + p + 'medida" hidden><span>A medida: ¿qué días viene y en qué jornada? <small>(simple: de 8 a 12 h · completa: de 8 a 17 h)</small></span>' +
+      '<div class="dias">' + filasDias(p) + '</div><p class="cuota-medida" id="' + p + 'cuota-medida" aria-live="polite"></p></div>';
   }
   function agregarChico(foco) {
     if (lista.children.length >= MAX_CHICOS) return;
@@ -947,7 +1053,11 @@ input:focus-visible, textarea:focus-visible { outline: 3px dashed var(--azul); o
       };
       var conMedida = c.enero === "pe" || c.febrero === "pe";
       $(p + "medida").hidden = !conMedida;
-      if (conMedida) c.medida = { dias: DIAS.map(function (d) { return d[0]; }).filter(function (d) { return $(p + "dia-" + d).checked; }), desde: $(p + "desde").value, hasta: $(p + "hasta").value };
+      if (conMedida) {
+        c.medida = { jornadas: leerJornadas(p) };
+        var cm = cuotaMedida(c.medida.jornadas);
+        $(p + "cuota-medida").textContent = cm ? "A medida: " + plata(cm) + " por mes" : "";
+      }
       return c;
     });
   }
@@ -964,7 +1074,7 @@ input:focus-visible, textarea:focus-visible { outline: 3px dashed var(--azul); o
       if (c.enero) meses.push("enero " + nombreMod[c.enero]);
       if (c.febrero) meses.push("febrero " + nombreMod[c.febrero]);
       var nom = c.nombre || "Chico " + (i + 1), f = q.filas[i];
-      var monto = f.cuota ? plata(f.cuota) + (f.aMedida ? " + a cotizar" : "") : f.aMedida ? "a cotizar" : plata(0);
+      var monto = f.cuota ? plata(f.cuota) : f.aMedida ? "elegí los días" : plata(0);
       return '<li><span>' + esc(nom) + (meses.length ? " · " + esc(meses.join(" y ")) : ' · <i>elegí los meses</i>') + '</span><b>' + monto + '</b></li>';
     }).join("");
     var pie = "";
@@ -978,11 +1088,121 @@ input:focus-visible, textarea:focus-visible { outline: 3px dashed var(--azul); o
       }
       pie += "</div>";
     }
-    if (q.aCotizar) pie += '<p class="chiquito">Lo que elegiste «a medida» te lo cotizamos y te lo mandamos con el resto.</p>';
+    if (q.aCotizar) pie += '<p class="chiquito">Para «a medida», elegí qué días viene y en qué jornada.</p>';
     $("resumen").innerHTML = '<h3>Tu inscripción</h3><ul>' + items + '</ul>' + pie;
   }
   $("form").addEventListener("input", resumen);
   $("form").addEventListener("change", resumen);
+
+  /* ---------- Cotizador a medida (sección Precios) ---------- */
+  var cot = $("cotizar");
+  $("q-dias").innerHTML = filasDias("q-");
+  ponerJornadas("q-", { mar: "mj", jue: "mj" });   // un ejemplo para que se vea la cuenta de entrada
+  function leerCot() {
+    var j = leerJornadas("q-");
+    var meses = { enero: $("q-enero").checked, febrero: $("q-febrero").checked };
+    var nMeses = (meses.enero ? 1 : 0) + (meses.febrero ? 1 : 0);
+    var chicos = +marcado("q-chicos") || 1;
+    var cuotaMes = cuotaMedida(j), total = cuotaMes * nMeses * chicos;
+    var descuento = promoVigente ? Math.round(total * DESC_PROMO) : 0;
+    return { jornadas: j, meses: meses, nMeses: nMeses, chicos: chicos, cuotaMes: cuotaMes, total: total, descuento: descuento, aPagar: total - descuento, reserva: Math.round((total - descuento) * RESERVA) };
+  }
+  function fila(a, b, clase) { return '<div class="fila' + (clase ? " " + clase : "") + '"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  function resumenCot() {
+    var c = leerCot(), h = "<h3>Tu cotización</h3>";
+    var listo = c.cuotaMes > 0 && c.nMeses > 0;
+    if (!c.cuotaMes) h += "<p>Elegí al menos un día para ver la cuota.</p>";
+    else {
+      var entera = jornadaEntera(c.jornadas);
+      h += '<p class="cot-dias">' + esc(textoJornadas(c.jornadas)).replace(/^./, function (x) { return x.toUpperCase(); }) +
+        (entera ? ": es la jornada " + (entera === "jc" ? "completa" : "simple") + " de toda la semana" : "") + ".</p>";
+      h += '<div class="filas">' + fila("Cuota por mes, por chico", plata(c.cuotaMes), promoVigente ? "" : "destacada");
+      if (promoVigente) h += fila("Con el precio promocional (−15%)", plata(c.cuotaMes - Math.round(c.cuotaMes * DESC_PROMO)), "destacada");
+      if (!c.nMeses) h += '</div><p class="chiquito">Elegí enero, febrero o los dos.</p>';
+      else {
+        var veces = c.nMeses * c.chicos;
+        if (veces > 1) {
+          var detalle = (c.nMeses > 1 ? "enero y febrero" : c.meses.enero ? "enero" : "febrero") + (c.chicos > 1 ? ", " + c.chicos + " chicos" : "");
+          h += fila("Total (" + detalle + ")" + (c.descuento ? ", con la promo" : ""), plata(c.aPagar));
+        }
+        h += fila("Para reservar el lugar (30%)", plata(c.reserva)) + "</div>";
+      }
+    }
+    $("q-resumen").innerHTML = h;
+    $("q-inscribir").disabled = !listo;
+    $("q-enviar").disabled = !listo;
+  }
+  cot.addEventListener("change", resumenCot);
+  resumenCot();
+
+  // Lleva lo elegido al formulario de inscripción: una ficha por chico, con los meses y los días.
+  $("q-inscribir").addEventListener("click", function () {
+    var c = leerCot();
+    if (!c.cuotaMes || !c.nMeses) return;
+    var mod = jornadaEntera(c.jornadas) || "pe";
+    var cards = lista.querySelectorAll(".chico-card");
+    while (cards.length < c.chicos && cards.length < MAX_CHICOS) { agregarChico(false); cards = lista.querySelectorAll(".chico-card"); }
+    Array.prototype.slice.call(cards, 0, c.chicos).forEach(function (card) {
+      var p = "c" + card.getAttribute("data-k") + "-";
+      $(p + "enero-" + (c.meses.enero ? mod : "no")).checked = true;
+      $(p + "febrero-" + (c.meses.febrero ? mod : "no")).checked = true;
+      if (mod === "pe") ponerJornadas(p, c.jornadas);
+    });
+    resumen();
+    $("inscripcion").scrollIntoView({ block: "start" });
+    var vacio = Array.prototype.filter.call(lista.querySelectorAll('input[id$="-nombre"]'), function (i) { return !i.value.trim(); })[0];
+    var foco = $("r-nombre").value.trim() ? vacio : $("r-nombre");
+    if (foco) { try { foco.focus({ preventScroll: true }); } catch (e) { foco.focus(); } }
+  });
+
+  // Cotización por mail: la manda el Apps Script y a la colonia le llega un aviso.
+  $("q-mail-abrir").addEventListener("click", function () {
+    var f = $("q-mail");
+    f.hidden = !f.hidden;
+    this.setAttribute("aria-expanded", f.hidden ? "false" : "true");
+    if (!f.hidden) $("q-nombre").focus();
+  });
+  function errorCot(msg, el) {
+    var e = $("q-error");
+    e.textContent = msg || ""; e.hidden = !msg;
+    document.querySelectorAll("#q-mail .mal").forEach(function (x) { x.classList.remove("mal"); });
+    if (el) { marcar(el, true); el.focus(); }
+  }
+  function textoCot(c, nombre) {
+    var meses = c.nMeses > 1 ? "enero y febrero" : c.meses.enero ? "enero" : "febrero";
+    return "Hola, soy " + nombre + ". Quiero una cotización a medida para la colonia El Candor:\n" +
+      "Días: " + textoJornadas(c.jornadas) + "\nMeses: " + meses + "\nChicos: " + c.chicos + "\n" +
+      "Según la web: " + plata(c.cuotaMes) + " por mes por chico" + (c.descuento ? " (" + plata(c.cuotaMes - Math.round(c.cuotaMes * DESC_PROMO)) + " con la promo)" : "") + ".";
+  }
+  $("q-mail").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var c = leerCot(), nombre = $("q-nombre").value.trim(), email = $("q-email").value.trim();
+    $("q-ok").hidden = true;
+    if (!c.cuotaMes || !c.nMeses) return errorCot("Elegí al menos un día y un mes.");
+    if (nombre.length < 2) return errorCot("Falta tu nombre.", $("q-nombre"));
+    if (!EMAIL_RE.test(email)) return errorCot("Revisá el email.", $("q-email"));
+    errorCot("");
+    if (!API_URL) {
+      var wa = WHATSAPP ? "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(textoCot(c, nombre)) : "";
+      $("q-ok").innerHTML = "Por ahora no podemos mandarla sola. " + (wa ? '<a href="' + wa + '" target="_blank" rel="noopener">Pedila por WhatsApp</a> y te respondemos enseguida.' : "Escribinos" + aDonde());
+      $("q-ok").hidden = false;
+      return;
+    }
+    var b = $("q-enviar");
+    b.disabled = true; b.textContent = "Mandando…";
+    var cuerpo = { accion: "cotizar", nombre: nombre, email: email, telefono: $("q-telefono").value.trim(), jornadas: c.jornadas, meses: c.meses, chicos: c.chicos, web: $("q-web").value };
+    fetch(API_URL, { method: "POST", body: JSON.stringify(cuerpo) })
+      .then(function (r) { if (!r.ok) throw new Error(""); return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) { var e = new Error(res && res.codigo ? res.error : ""); throw e; }
+        $("q-ok").textContent = "¡Listo! Te mandamos la cotización a " + email + ". Si no la ves en unos minutos, fijate en el correo no deseado.";
+        $("q-ok").hidden = false;
+      })
+      .catch(function (e) {
+        errorCot((e && e.message) || "No se pudo mandar. Probá de nuevo en un rato" + (WHATSAPP ? " o escribinos por WhatsApp." : "."));
+      })
+      .then(function () { b.disabled = false; b.textContent = "Mandármela"; resumenCot(); });
+  });
 
   /* ---------- Validación ---------- */
   function marcar(el, mal) { var c = el.closest(".campo, .check"); if (c) c.classList.toggle("mal", mal); }
@@ -992,16 +1212,13 @@ input:focus-visible, textarea:focus-visible { outline: 3px dashed var(--azul); o
     function falta(el, msg) { marcar(el, true); problemas.push({ el: el, msg: msg }); }
     if ($("r-nombre").value.trim().length < 3) falta($("r-nombre"), "Falta tu nombre y apellido.");
     if ($("r-telefono").value.replace(/\D/g, "").length < 8) falta($("r-telefono"), "Revisá el teléfono: tiene que tener al menos 8 números.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("r-email").value.trim())) falta($("r-email"), "Revisá el email.");
+    if (!EMAIL_RE.test($("r-email").value.trim())) falta($("r-email"), "Revisá el email.");
     leerChicos().forEach(function (c, i) {
       var p = "c" + c.k + "-", quien = lista.querySelectorAll(".chico-card").length > 1 ? " del chico " + (i + 1) : " del chico";
       if (c.nombre.length < 3) falta($(p + "nombre"), "Falta el nombre y apellido" + quien + ".");
       if (!c.nacimiento || c.nacimiento > hoyAR() || c.nacimiento < "2008-01-01") falta($(p + "nacimiento"), "Revisá la fecha de nacimiento" + quien + ".");
       if (!c.enero && !c.febrero) { var g = $(p + "enero-no"); marcar(g, true); problemas.push({ el: g, msg: "Elegí enero, febrero o los dos" + quien + "." }); }
-      if (c.medida) {
-        if (!c.medida.dias.length) { var d = $(p + "dia-lun"); marcar(d, true); problemas.push({ el: d, msg: "Marcá qué días querés «a medida»" + quien + "." }); }
-        if (!c.medida.desde || !c.medida.hasta || c.medida.desde >= c.medida.hasta) { var h = $(p + "desde"); marcar(h, true); problemas.push({ el: h, msg: "Revisá el horario «a medida»" + quien + ": el «hasta» tiene que ser después del «desde»." }); }
-      }
+      if (c.medida && !Object.keys(c.medida.jornadas).length) { var d = $(p + "j-lun-no"); marcar(d, true); problemas.push({ el: d, msg: "Elegí qué días viene «a medida»" + quien + " y en qué jornada." }); }
     });
     if ($("e-contacto").value.trim().length < 6) falta($("e-contacto"), "Falta un contacto para emergencias.");
     if (!$("acepta").checked) falta($("acepta"), "Para mandar la inscripción tenés que aceptar que guardemos los datos.");
@@ -1026,7 +1243,7 @@ input:focus-visible, textarea:focus-visible { outline: 3px dashed var(--azul); o
       l.push((d.chicos.length > 1 ? "Chico " + (i + 1) + ": " : "Chico: ") + c.nombre);
       l.push("  Nacimiento: " + c.nacimiento.split("-").reverse().join("/") + (c.dni ? " · DNI " + c.dni : ""));
       l.push("  Enero: " + MOD[c.enero] + " · Febrero: " + MOD[c.febrero]);
-      if (c.medida) l.push("  A medida: " + textoMedida(c) + " (a cotizar)");
+      if (c.medida) l.push("  A medida: " + textoMedida(c) + " · " + plata(cuotaMedida(c.medida.jornadas)) + " por mes");
       if (c.obra) l.push("  Obra social: " + c.obra);
       if (c.salud) l.push("  Salud: " + c.salud);
     });
