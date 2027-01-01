@@ -105,6 +105,14 @@ textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
 .ojo { font-size: 18px; background: var(--rosa-suave); border: 2px dashed var(--ink-soft); border-radius: var(--borde-chico); padding: 8px 14px; display: grid; gap: 4px; }
 .ojo b { font-family: var(--display); font-weight: 400; font-size: 20px; }
 
+/* planilla general */
+.general { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-top: 16px; background: var(--verde-suave); border: 3px solid var(--ink); border-radius: var(--borde-chico); padding: 12px 18px 14px; }
+.general[hidden] { display: none; }
+.general p { flex: 1 1 260px; margin: 0; }
+.general b { font-family: var(--display); font-weight: 400; font-size: 22px; }
+.general a { text-decoration: none; }
+.lineas { margin: 2px 0 0; display: grid; gap: 2px; }
+
 /* qué pasó */
 .tipos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .tipo { font-family: var(--display); font-size: 23px; line-height: 1.1; min-height: 58px; padding: 8px 10px 10px; border: 3px solid var(--ink); border-radius: var(--borde-chico); color: var(--ink); background: var(--card); cursor: pointer; }
@@ -203,6 +211,10 @@ dialog h2 { font-size: 34px; }
     <div class="arriba">
       <h1 class="titular">Cuaderno del día</h1>
       <button type="button" class="boton chico" id="salir">Salir</button>
+    </div>
+    <div class="general" id="general" hidden>
+      <p><b>Para anotar a todos juntos</b> baño, pañal, siesta y observaciones, con una fila por chico.</p>
+      <a class="boton amarillo" id="ir-planilla" target="_blank" rel="noopener">Abrir la planilla general</a>
     </div>
     <div class="solapas vistas" role="tablist" aria-label="Vistas">
       <button type="button" class="solapa" role="tab" data-vista="anotar" id="tab-anotar" aria-controls="v-anotar" aria-selected="true">Anotar</button>
@@ -374,7 +386,9 @@ dialog h2 { font-size: 34px; }
     var b = ev.target.closest("[data-vista]"); if (!b) return;
     vista(b.getAttribute("data-vista")); if (b.getAttribute("data-vista") === "mails") cargarMails();
   });
-  function pintarTodo() { pintarGrupos(); pintarElegir(); pintarTipos(); pintarDia(); pintarFichas(); }
+  function pintarTodo() {
+    $("general").hidden = !datos.planilla; if (datos.planilla) $("ir-planilla").href = datos.planilla;
+    pintarGrupos(); pintarElegir(); pintarTipos(); pintarDia(); pintarFichas(); }
 
   /* ---------- anotar ---------- */
   function activos() { return (datos.chicos || []).filter(function (c) { return c.activo; }); }
@@ -511,12 +525,13 @@ dialog h2 { font-size: 34px; }
   function pintarDia() {
     var d = delDia, regs = d.registros || [];
     var cs = (d.chicos || []).filter(function (c) { return regs.some(function (r) { return r.n === c.n; }); });
-    $("lista-dia").innerHTML = cs.map(function (c) {
+    var sueltas = (d.sueltas || []).length ? '<p class="ojo" style="margin-top:18px">En la planilla general hay filas con un nombre que no está en «Chicos», y no le llegan a ninguna familia: ' + esc(lista(d.sueltas)) + ".</p>" : "";
+    $("lista-dia").innerHTML = sueltas + (cs.map(function (c) {
       return '<section class="cuadro"><h3>' + esc(c.nombre) + "</h3>" + regs.filter(function (r) { return r.n === c.n; }).map(function (r) {
-        return '<div class="reg"><span class="h">' + esc(r.hora || "—") + "</span><div><b>" + esc(r.que) + "</b>" + (r.detalle ? " · " + esc(r.detalle) : "") + (r.nota ? '<div class="nota">' + esc(r.nota) + "</div>" : "") + (r.quien ? '<div class="quien">Anotó ' + esc(r.quien) + "</div>" : "") + "</div>" +
+        return '<div class="reg"><span class="h">' + esc(r.hora || "—") + "</span><div><b>" + esc(r.que) + "</b>" + (r.lineas ? '<div class="lineas">' + r.lineas.map(function (l) { return "<span>" + esc(l[0] + ": " + l[1]) + "</span>"; }).join("") + "</div>" : r.detalle ? " · " + esc(r.detalle) : "") + (r.nota ? '<div class="nota">' + esc(r.nota) + "</div>" : "") + (r.tipo === "planilla" ? '<div class="quien">Se corrige en la planilla general</div>' : "") + (r.quien ? '<div class="quien">Anotó ' + esc(r.quien) + "</div>" : "") + "</div>" +
           (r.id ? '<button type="button" data-borrar="' + esc(r.id) + '">Borrar</button>' : "") + "</div>";
       }).join("") + "</section>";
-    }).join("") || '<p class="bajada">No hay nada anotado ese día.</p>';
+    }).join("") || '<p class="bajada">No hay nada anotado ese día.</p>');
   }
   $("ver-fecha").addEventListener("change", function () {
     var f = this.value; if (!f) return;

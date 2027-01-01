@@ -95,7 +95,10 @@ main { max-width: 760px; }
 .renglon { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; padding: 8px 0 9px; border-top: 2px solid var(--grid); }
 .renglon time { text-align: right; padding-right: 10px; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .renglon b { font-family: var(--display); font-weight: 400; font-size: 23px; line-height: 1.2; padding: 0 9px 2px; border-radius: 8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-.t-panal b, .t-bano b, .t-ropa b, .t-solar b { background: var(--celeste-suave); } .t-comida b, .t-siesta b { background: var(--amarillo-suave); } .t-novedad b { background: var(--verde-suave); }
+.t-panal b, .t-bano b, .t-ropa b, .t-solar b { background: var(--celeste-suave); } .t-comida b, .t-siesta b { background: var(--amarillo-suave); } .t-novedad b, .t-planilla b { background: var(--verde-suave); }
+.lineas { margin: 6px 0 2px; display: grid; gap: 2px; max-width: 380px; }
+.lineas div { display: flex; justify-content: space-between; gap: 14px; border-bottom: 1.5px dotted var(--ink-soft); padding-bottom: 2px; }
+.lineas dd { margin: 0; font-family: var(--display); font-size: 21px; text-align: right; overflow-wrap: anywhere; }
 .renglon .nota { white-space: pre-line; overflow-wrap: anywhere; margin-top: 2px; }
 .renglon.t-aviso { background: var(--rosa-suave); }
 .nada { padding-left: 88px; margin-top: 8px; color: var(--ink-soft); }
@@ -314,7 +317,7 @@ textarea:focus-visible { outline: 3px dashed var(--azul); outline-offset: 2px; }
     return t.join(" · ");
   }
   function renglon(i) {
-    return '<li class="renglon t-' + esc(i.tipo) + '"><time>' + esc(i.hora) + "</time><div><b>" + esc(i.tipo === "aviso" ? "Aviso para la familia" : i.que) + "</b>" + (i.detalle ? " " + esc(i.detalle) : "") + (i.nota ? '<div class="nota">' + esc(i.nota) + "</div>" : "") + "</div></li>";
+    return '<li class="renglon t-' + esc(i.tipo) + '"><time>' + esc(i.hora) + "</time><div><b>" + esc(i.tipo === "aviso" ? "Aviso para la familia" : i.que) + "</b>" + (i.lineas && i.lineas.length ? '<dl class="lineas">' + i.lineas.map(function (l) { return "<div><dt>" + esc(l[0]) + "</dt><dd>" + esc(l[1]) + "</dd></div>"; }).join("") + "</dl>" : i.detalle && !i.lineas ? " " + esc(i.detalle) : "") + (i.nota ? '<div class="nota">' + esc(i.nota) + "</div>" : "") + "</div></li>";
   }
   function pagina(d, esHoy) {
     var avisos = d.items.filter(function (i) { return i.tipo === "aviso"; }), resto = d.items.filter(function (i) { return i.tipo !== "aviso"; }), c = cuenta(d.items);
